@@ -1,0 +1,440 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit Complaint | SmartResolve AI{% endblock %}
+{% block page_heading %}Submit Complaint{% endblock %}
+
+{% block content %}
+
+<style>
+    .complaint-page {
+        padding: 10px 6px 30px;
+    }
+
+    .complaint-form-card {
+        max-width: 1000px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid #edf0f5;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(15, 23, 42, 0.05);
+    }
+
+    .complaint-form-header {
+        position: relative;
+        overflow: hidden;
+        padding: 32px;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed, #9333ea);
+        color: white;
+    }
+
+    .complaint-header-decoration {
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        right: -35px;
+        top: -60px;
+        background: rgba(255, 255, 255, 0.10);
+        border-radius: 50%;
+    }
+
+    .complaint-header-decoration-two {
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        right: 130px;
+        bottom: -90px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+    }
+
+    .complaint-header-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .complaint-header-content h3 {
+        font-size: 26px;
+        font-weight: 750;
+        margin-bottom: 10px;
+    }
+
+    .complaint-header-content p {
+        color: rgba(255, 255, 255, 0.85);
+        margin-bottom: 0;
+    }
+
+    .complaint-form-body {
+        padding: 35px;
+    }
+
+    .complaint-section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 6px;
+    }
+
+    .complaint-section-subtitle {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-bottom: 25px;
+    }
+
+    .complaint-form-body label {
+        display: block;
+        font-weight: 600;
+        color: #334155;
+        font-size: 14px;
+        margin-bottom: 9px;
+    }
+
+    .complaint-form-body input:not([type="file"]),
+    .complaint-form-body select,
+    .complaint-form-body textarea {
+        width: 100%;
+        padding: 13px 15px;
+        border: 1px solid #dfe5ee;
+        border-radius: 12px;
+        background: #f8fafc;
+        color: #1e293b;
+        font-size: 14px;
+        transition: all 0.25s ease;
+        outline: none;
+    }
+
+    .complaint-form-body input:focus,
+    .complaint-form-body select:focus,
+    .complaint-form-body textarea:focus {
+        background: #ffffff;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+    }
+
+    .complaint-form-body textarea {
+        min-height: 160px;
+        resize: vertical;
+    }
+
+    .complaint-field {
+        margin-bottom: 24px;
+    }
+
+    .complaint-field-hint {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 8px;
+    }
+
+    .complaint-upload-box {
+        background: #f8fafc;
+        border: 2px dashed #cbd5e1;
+        border-radius: 16px;
+        padding: 25px;
+        transition: 0.25s;
+    }
+
+    .complaint-upload-box:hover {
+        border-color: #6366f1;
+        background: #f5f3ff;
+    }
+
+    .complaint-upload-icon {
+        font-size: 32px;
+        margin-bottom: 12px;
+    }
+
+    .complaint-upload-box input[type="file"] {
+        width: 100%;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    .complaint-upload-info {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 12px;
+        line-height: 1.7;
+    }
+
+    .complaint-submit-btn {
+        border: none;
+        border-radius: 13px;
+        padding: 13px 24px;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: white;
+        font-weight: 700;
+        transition: all 0.25s;
+        box-shadow: 0 8px 20px rgba(79, 70, 229, 0.20);
+    }
+
+    .complaint-submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 25px rgba(79, 70, 229, 0.28);
+        color: white;
+    }
+
+    .complaint-cancel-btn {
+        border: 1px solid #e2e8f0;
+        border-radius: 13px;
+        padding: 13px 24px;
+        background: white;
+        color: #64748b;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.25s;
+        display: inline-block;
+    }
+
+    .complaint-cancel-btn:hover {
+        background: #f8fafc;
+        color: #334155;
+    }
+
+    .complaint-error-box {
+        padding: 15px;
+        border-radius: 12px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        margin-bottom: 25px;
+    }
+
+    .complaint-form-divider {
+        height: 1px;
+        background: #edf0f5;
+        margin: 30px 0;
+    }
+
+    .complaint-required {
+        color: #ef4444;
+    }
+
+    @media (max-width: 768px) {
+        .complaint-form-header {
+            padding: 25px;
+        }
+
+        .complaint-form-body {
+            padding: 25px;
+        }
+
+        .complaint-header-content h3 {
+            font-size: 22px;
+        }
+
+        .complaint-actions {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .complaint-actions a,
+        .complaint-actions button {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+
+
+<div class="container-fluid complaint-page">
+
+    <div class="complaint-form-card">
+
+        <!-- Header -->
+        <div class="complaint-form-header">
+
+            <div class="complaint-header-decoration"></div>
+            <div class="complaint-header-decoration-two"></div>
+
+            <div class="complaint-header-content">
+
+                <h3>Tell Us What's Wrong 📝</h3>
+
+                <p>
+                    Submit your issue and our team will work
+                    to resolve it as quickly as possible.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Form -->
+        <div class="complaint-form-body">
+
+            <div class="complaint-section-title">
+                Complaint Information
+            </div>
+
+            <div class="complaint-section-subtitle">
+                Please provide accurate information to help us understand your issue.
+            </div>
+
+
+            <form method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="complaint-error-box">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+
+                <!-- Title -->
+                <div class="complaint-field">
+
+                    <label for="{{ form.title.id_for_label }}">
+                        Complaint Title <span class="complaint-required">*</span>
+                    </label>
+
+                    {{ form.title }}
+
+                    {% for error in form.title.errors %}
+                        <div class="text-danger small mt-2">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Description -->
+                <div class="complaint-field">
+
+                    <label for="{{ form.description.id_for_label }}">
+                        Description <span class="complaint-required">*</span>
+                    </label>
+
+                    {{ form.description }}
+
+                    <div class="complaint-field-hint">
+                        Describe the problem, when it occurred and any relevant details.
+                    </div>
+
+                    {% for error in form.description.errors %}
+                        <div class="text-danger small mt-2">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Category & Priority -->
+                <div class="row">
+
+                    <div class="col-md-6">
+
+                        <div class="complaint-field">
+
+                            <label for="{{ form.category.id_for_label }}">
+                                Category <span class="complaint-required">*</span>
+                            </label>
+
+                            {{ form.category }}
+
+                            {% for error in form.category.errors %}
+                                <div class="text-danger small mt-2">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <div class="complaint-field">
+
+                            <label for="{{ form.priority.id_for_label }}">
+                                Priority <span class="complaint-required">*</span>
+                            </label>
+
+                            {{ form.priority }}
+
+                            {% for error in form.priority.errors %}
+                                <div class="text-danger small mt-2">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="complaint-form-divider"></div>
+
+
+                <!-- Attachments -->
+                <div class="complaint-field">
+
+                    <label>
+                        Supporting Documents
+                    </label>
+
+                    <div class="complaint-upload-box">
+
+                        <div class="complaint-upload-icon">
+                            📎
+                        </div>
+
+                        <div class="fw-semibold mb-2">
+                            Attach files to your complaint
+                        </div>
+
+                        <input
+                            type="file"
+                            name="attachments"
+                            multiple
+                            accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+                        >
+
+                        <div class="complaint-upload-info">
+                            <strong>Optional:</strong> Upload screenshots,
+                            documents or images to support your complaint.<br>
+
+                            Maximum 5 files · 5 MB per file<br>
+
+                            PDF, PNG, JPG, JPEG, DOC and DOCX
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Actions -->
+                <div class="complaint-actions d-flex gap-3 flex-wrap mt-4">
+
+                    <button type="submit" class="complaint-submit-btn">
+                        Submit Complaint →
+                    </button>
+
+                    <a href="{% url 'accounts:customer_dashboard' %}"
+                       class="complaint-cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

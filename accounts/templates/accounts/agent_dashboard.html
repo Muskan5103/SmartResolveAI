@@ -1,0 +1,665 @@
+{% extends 'base.html' %}
+
+{% block title %}Agent Dashboard | SmartResolve AI{% endblock %}
+{% block page_heading %}Agent Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+    .agent-dashboard {
+        padding: 10px 6px 30px;
+    }
+
+    /* Welcome */
+    .agent-welcome {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed, #9333ea);
+        border-radius: 22px;
+        padding: 32px;
+        color: white;
+        margin-bottom: 28px;
+        box-shadow: 0 12px 35px rgba(79, 70, 229, 0.16);
+    }
+
+    .agent-welcome-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .agent-welcome h2 {
+        font-size: 28px;
+        font-weight: 750;
+        margin-bottom: 10px;
+    }
+
+    .agent-welcome p {
+        color: rgba(255,255,255,0.85);
+        margin-bottom: 0;
+    }
+
+    .agent-welcome-decoration {
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        top: -60px;
+        right: -35px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.10);
+    }
+
+    .agent-welcome-decoration-two {
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        bottom: -80px;
+        right: 120px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.08);
+    }
+
+    .agent-department-badge {
+        display: inline-block;
+        margin-top: 18px;
+        padding: 9px 15px;
+        border-radius: 50px;
+        background: rgba(255,255,255,0.15);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* Statistics */
+    .agent-stat-card {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 20px;
+        padding: 24px;
+        height: 100%;
+        transition: 0.3s ease;
+    }
+
+    .agent-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 28px rgba(15,23,42,0.08);
+    }
+
+    .agent-stat-card h6 {
+        color: #64748b;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+    .agent-stat-card h2 {
+        font-size: 34px;
+        font-weight: 750;
+        color: #111827;
+        margin-bottom: 8px;
+    }
+
+    .agent-stat-description {
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    .agent-stat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin-bottom: 18px;
+    }
+
+    .agent-stat-total {
+        border-top: 4px solid #6366f1;
+    }
+
+    .agent-stat-total .agent-stat-icon {
+        background: #eef2ff;
+    }
+
+    .agent-stat-active {
+        border-top: 4px solid #f59e0b;
+    }
+
+    .agent-stat-active .agent-stat-icon {
+        background: #fff7ed;
+    }
+
+    .agent-stat-resolved {
+        border-top: 4px solid #10b981;
+    }
+
+    .agent-stat-resolved .agent-stat-icon {
+        background: #ecfdf5;
+    }
+
+    .agent-stat-waiting {
+        border-top: 4px solid #8b5cf6;
+    }
+
+    .agent-stat-waiting .agent-stat-icon {
+        background: #f5f3ff;
+    }
+
+    /* Workload */
+    .agent-workload-card {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 22px;
+        padding: 26px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(15,23,42,0.025);
+    }
+
+    .agent-section-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .agent-section-subtitle {
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    .workload-track {
+        height: 14px;
+        background: #eef2f7;
+        border-radius: 50px;
+        overflow: hidden;
+    }
+
+    .workload-fill {
+        height: 100%;
+        border-radius: 50px;
+        background: linear-gradient(90deg, #4f46e5, #8b5cf6);
+        transition: width 0.6s ease;
+    }
+
+    .workload-percentage {
+        color: #4f46e5;
+        font-size: 25px;
+        font-weight: 750;
+    }
+
+    .workload-meta {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .workload-limit {
+        background: #f8fafc;
+        border: 1px solid #edf0f5;
+        border-radius: 14px;
+        padding: 16px;
+    }
+
+    /* Table */
+    .agent-table-card {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 22px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(15,23,42,0.025);
+    }
+
+    .agent-table {
+        margin-top: 20px;
+        margin-bottom: 0;
+    }
+
+    .agent-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 16px;
+        border-bottom: 1px solid #e5e7eb;
+        white-space: nowrap;
+    }
+
+    .agent-table tbody td {
+        padding: 17px 16px;
+        vertical-align: middle;
+        color: #334155;
+        font-size: 14px;
+    }
+
+    .agent-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .agent-complaint-id {
+        font-weight: 700;
+        color: #4f46e5;
+        white-space: nowrap;
+    }
+
+    .agent-complaint-title {
+        color: #1e293b;
+        font-weight: 600;
+    }
+
+    /* Priority */
+    .agent-priority {
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .priority-low {
+        color: #16a34a;
+    }
+
+    .priority-medium {
+        color: #d97706;
+    }
+
+    .priority-high {
+        color: #dc2626;
+    }
+
+    .priority-critical {
+        color: #991b1b;
+    }
+
+    /* Status */
+    .agent-status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 50px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-submitted {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .status-under_review {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-assigned {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-in_progress {
+        background: #ede9fe;
+        color: #6d28d9;
+    }
+
+    .status-waiting_for_user {
+        background: #ffedd5;
+        color: #c2410c;
+    }
+
+    .status-resolved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-closed {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .status-reopened {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .agent-empty-state {
+        text-align: center;
+        padding: 50px 20px;
+    }
+
+    .agent-empty-icon {
+        font-size: 45px;
+        margin-bottom: 15px;
+    }
+
+    .agent-empty-state h5 {
+        color: #1e293b;
+        font-weight: 700;
+    }
+
+    .agent-empty-state p {
+        color: #94a3b8;
+    }
+
+    @media(max-width: 768px) {
+        .agent-welcome {
+            padding: 25px;
+        }
+
+        .agent-welcome h2 {
+            font-size: 23px;
+        }
+
+        .agent-stat-card {
+            padding: 20px;
+        }
+
+        .agent-workload-card,
+        .agent-table-card {
+            padding: 18px;
+        }
+    }
+</style>
+
+
+<div class="container-fluid agent-dashboard">
+
+
+    <!-- Welcome Banner -->
+    <div class="agent-welcome">
+
+        <div class="agent-welcome-decoration"></div>
+        <div class="agent-welcome-decoration-two"></div>
+
+        <div class="agent-welcome-content">
+
+            <h2>
+                Welcome, {{ request.user.first_name|default:request.user.username }} 👋
+            </h2>
+
+            <p>
+                Manage your assigned complaints, monitor workload
+                and help customers resolve their issues.
+            </p>
+
+            <span class="agent-department-badge">
+                🏢 {{ department.name }}
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- Statistics -->
+    <div class="row g-4 mb-4">
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="agent-stat-card agent-stat-total">
+
+                <div class="agent-stat-icon">
+                    📋
+                </div>
+
+                <h6>Total Assigned</h6>
+
+                <h2>{{ total_assigned }}</h2>
+
+                <div class="agent-stat-description">
+                    Total assigned complaints
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="agent-stat-card agent-stat-active">
+
+                <div class="agent-stat-icon">
+                    ⚡
+                </div>
+
+                <h6>Active Workload</h6>
+
+                <h2>{{ total_active }}</h2>
+
+                <div class="agent-stat-description">
+                    Currently being handled
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="agent-stat-card agent-stat-resolved">
+
+                <div class="agent-stat-icon">
+                    ✅
+                </div>
+
+                <h6>Resolved</h6>
+
+                <h2>{{ total_resolved }}</h2>
+
+                <div class="agent-stat-description">
+                    Successfully resolved
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="agent-stat-card agent-stat-waiting">
+
+                <div class="agent-stat-icon">
+                    💬
+                </div>
+
+                <h6>Waiting for User</h6>
+
+                <h2>{{ total_waiting }}</h2>
+
+                <div class="agent-stat-description">
+                    Awaiting customer response
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Workload -->
+    <div class="agent-workload-card">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <div>
+
+                <h5 class="agent-section-title mb-1">
+                    Workload Utilization
+                </h5>
+
+                <p class="agent-section-subtitle mb-0">
+                    Monitor your current workload capacity
+                </p>
+
+            </div>
+
+            <div class="workload-percentage">
+                {{ utilization }}%
+            </div>
+
+        </div>
+
+
+        <div class="workload-track">
+
+            <div
+                class="workload-fill"
+                role="progressbar"
+                style="width: {{ utilization }}%;"
+                aria-valuenow="{{ utilization }}"
+                aria-valuemin="0"
+                aria-valuemax="100"
+            >
+            </div>
+
+        </div>
+
+
+        <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
+
+            <div class="workload-meta">
+                <strong>{{ total_active }}</strong> active complaints
+            </div>
+
+            <div class="workload-meta">
+                Maximum capacity: <strong>{{ max_workload }}</strong>
+            </div>
+
+        </div>
+
+
+        <div class="workload-limit mt-4">
+
+            <div class="d-flex align-items-center gap-2">
+
+                <span>📊</span>
+
+                <div class="small text-muted">
+                    You are currently handling
+                    <strong>{{ total_active }}</strong>
+                    out of
+                    <strong>{{ max_workload }}</strong>
+                    active complaints.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Recent Complaints -->
+    <div class="agent-table-card">
+
+        <div>
+
+            <h5 class="agent-section-title mb-1">
+                Recently Assigned Complaints
+            </h5>
+
+            <p class="agent-section-subtitle mb-0">
+                Your latest assigned support requests
+            </p>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table agent-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Title</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assigned At</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for assignment in recent_complaints %}
+
+                    <tr>
+
+                        <td>
+                            <span class="agent-complaint-id">
+                                {{ assignment.complaint.complaint_number }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            <span class="agent-complaint-title">
+                                {{ assignment.complaint.title }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            <span class="agent-priority priority-{{ assignment.complaint.priority|lower }}">
+                                {{ assignment.complaint.get_priority_display }}
+                            </span>
+                        </td>
+
+
+                        <td>
+
+                            <span class="agent-status status-{{ assignment.complaint.status|lower }}">
+                                {{ assignment.complaint.get_status_display }}
+                            </span>
+
+                        </td>
+
+
+                        <td class="text-nowrap">
+                            {{ assignment.assigned_at|date:"d M Y, h:i A" }}
+                        </td>
+
+                    </tr>
+
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="5">
+
+                            <div class="agent-empty-state">
+
+                                <div class="agent-empty-icon">
+                                    📭
+                                </div>
+
+                                <h5>No Complaints Assigned</h5>
+
+                                <p>
+                                    You don't have any assigned complaints yet.
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

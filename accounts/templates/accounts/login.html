@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | SmartResolve AI{% endblock %}
+
+{% block content %}
+
+<div class="login-wrapper">
+
+    <div class="login-card">
+
+        <div class="login-brand">
+            <div class="login-logo">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <h2>SmartResolve AI</h2>
+            <p>Sign in to your account</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="login-form-group">
+                <label for="username">
+                    <i class="bi bi-person"></i> Username
+                </label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    class="login-input"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="login-form-group">
+                <label for="password">
+                    <i class="bi bi-lock"></i> Password
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="login-input"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="login-btn">
+                Login
+                <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+
+        </form>
+<!-- Register Option -->
+<div class="login-register">
+
+    <p>Don't have an account?</p>
+
+    <a href="{% url 'accounts:customer_register' %}"
+       class="login-register-link">
+        Create Account
+        <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+
+</div>
+        <div class="login-footer">
+            <span><i class="bi bi-shield-lock"></i> Secure access to SmartResolve AI</span>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

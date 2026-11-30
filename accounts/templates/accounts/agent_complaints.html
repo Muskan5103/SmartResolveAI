@@ -1,0 +1,386 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Complaints | SmartResolve AI{% endblock %}
+{% block page_heading %}My Complaints{% endblock %}
+
+{% block content %}
+
+<style>
+    .complaints-page {
+        padding: 10px 5px;
+    }
+
+    .complaints-hero {
+        background: linear-gradient(135deg, #172554, #2563eb);
+        color: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 25px rgba(37, 99, 235, .12);
+    }
+
+    .complaints-hero h3 {
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .complaints-hero p {
+        color: rgba(255,255,255,.8);
+        margin-bottom: 0;
+    }
+
+    .complaints-panel {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 18px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(15,23,42,.04);
+        margin-bottom: 25px;
+    }
+
+    .complaints-panel h5 {
+        font-weight: 700;
+        color: #172033;
+    }
+
+    .filter-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+    }
+
+    .filter-input {
+        border-radius: 10px;
+        border: 1px solid #dbe2ea;
+        padding: 11px 14px;
+    }
+
+    .filter-input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+    }
+
+    .filter-btn {
+        border-radius: 10px;
+        padding: 11px;
+        font-weight: 600;
+    }
+
+    .complaints-table {
+        margin-bottom: 0;
+    }
+
+    .complaints-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        font-weight: 700;
+        padding: 15px;
+        border-bottom: 1px solid #e5eaf1;
+        white-space: nowrap;
+    }
+
+    .complaints-table tbody td {
+        padding: 17px 15px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .complaints-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .complaint-number {
+        color: #2563eb;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .complaint-number:hover {
+        text-decoration: underline;
+    }
+
+    .complaint-title {
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .priority-badge,
+    .status-badge {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .priority-low {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .priority-medium {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .priority-high {
+        background: #ffedd5;
+        color: #c2410c;
+    }
+
+    .priority-critical {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .status-submitted {
+        background: #e0f2fe;
+        color: #0369a1;
+    }
+
+    .status-under_review {
+        background: #ede9fe;
+        color: #6d28d9;
+    }
+
+    .status-assigned {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-in_progress {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-waiting_for_user {
+        background: #fce7f3;
+        color: #9d174d;
+    }
+
+    .status-resolved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-closed {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .status-reopened {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .date-text {
+        color: #64748b;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .empty-state {
+        padding: 50px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        width: 65px;
+        height: 65px;
+        background: #f1f5f9;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 18px;
+        font-size: 28px;
+    }
+
+    .empty-state h6 {
+        font-weight: 700;
+        color: #334155;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+        margin-bottom: 0;
+    }
+
+    @media(max-width: 768px) {
+        .complaints-hero {
+            padding: 22px;
+        }
+
+        .complaints-panel {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="complaints-page">
+
+    <!-- Hero -->
+    <div class="complaints-hero">
+        <h3><i class="bi bi-clipboard-check me-2"></i>My Complaints</h3>
+        <p>View, track and manage all complaints currently assigned to you.</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="complaints-panel">
+
+        <h5 class="mb-4">
+            <i class="bi bi-funnel me-2 text-primary"></i>Filter Complaints
+        </h5>
+
+        <form method="GET" class="row g-3">
+
+            <div class="col-lg-4 col-md-6">
+                <label class="filter-label">Search</label>
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control filter-input"
+                    placeholder="Complaint number or title"
+                    value="{{ search_query }}"
+                >
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <label class="filter-label">Status</label>
+                <select name="status" class="form-select filter-input">
+                    <option value="">All Statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}"
+                            {% if selected_status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <label class="filter-label">Priority</label>
+                <select name="priority" class="form-select filter-input">
+                    <option value="">All Priorities</option>
+                    {% for value, label in priority_choices %}
+                        <option value="{{ value }}"
+                            {% if selected_priority == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-lg-2 col-md-6 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary filter-btn w-100">
+                    <i class="bi bi-search me-1"></i> Apply
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Complaint Table -->
+    <div class="complaints-panel">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <h5 class="mb-0">
+                <i class="bi bi-list-task me-2 text-primary"></i>Complaint List
+            </h5>
+            <span class="text-muted small">
+                Review your assigned cases
+            </span>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table complaints-table">
+
+                <thead>
+                    <tr>
+                        <th>Complaint Number</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assigned At</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for assignment in assignments %}
+                    <tr>
+
+                        <td>
+                            <a class="complaint-number"
+                               href="{% url 'accounts:agent_complaint_detail' assignment.complaint.id %}">
+                                {{ assignment.complaint.complaint_number }}
+                            </a>
+                        </td>
+
+                        <td>
+                            <span class="complaint-title">
+                                {{ assignment.complaint.title }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ assignment.complaint.category.name }}
+                        </td>
+
+                        <td>
+                            <span class="priority-badge priority-{{ assignment.complaint.priority|lower }}">
+                                {{ assignment.complaint.get_priority_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ assignment.complaint.status|lower }}">
+                                {{ assignment.complaint.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="date-text">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                {{ assignment.assigned_at|date:"d M Y, h:i A" }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="empty-icon">
+                                    <i class="bi bi-inbox text-secondary"></i>
+                                </div>
+                                <h6>No Complaints Found</h6>
+                                <p>There are no complaints matching your current filters.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

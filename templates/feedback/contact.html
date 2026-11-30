@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us | SmartResolve AI{% endblock %}
+
+{% block content %}
+
+<div class="contact-page">
+
+    <div class="contact-container">
+
+        <div class="contact-info">
+
+            <span class="landing-section-label">GET IN TOUCH</span>
+
+            <h1>
+                Let's talk about
+                <span>your concerns.</span>
+            </h1>
+
+            <p>
+                Have a question, suggestion or need assistance?
+                Send us a message and our team will get back to you.
+            </p>
+
+            <div class="contact-info-item">
+                <i class="bi bi-envelope"></i>
+                <div>
+                    <h5>Send us a message</h5>
+                    <p>Share your questions or feedback using the form.</p>
+                </div>
+            </div>
+
+            <div class="contact-info-item">
+                <i class="bi bi-shield-check"></i>
+                <div>
+                    <h5>We value your feedback</h5>
+                    <p>Your feedback helps us improve SmartResolve AI.</p>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="contact-form-card">
+
+            <h3>Send a Message</h3>
+            <p class="contact-form-subtitle">
+                Fill in the details below.
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% for field in form %}
+
+                    <div class="contact-form-group">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+                <button type="submit" class="contact-submit-btn">
+                    Send Message
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

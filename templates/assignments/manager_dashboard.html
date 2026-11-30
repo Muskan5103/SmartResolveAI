@@ -1,0 +1,913 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Manager Dashboard | SmartResolve AI{% endblock %}
+{% block page_heading %}Manager Dashboard{% endblock %}
+
+{% block content %}
+
+
+
+<div class="manager-page">
+
+    <!-- Welcome Section -->
+    <div class="manager-hero">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <h2>
+                    <i class="bi bi-speedometer2 me-2"></i>
+                    Welcome, {{ request.user.username }}!
+                </h2>
+
+                <p>
+                    Monitor department performance, complaints and agent workload.
+                </p>
+            </div>
+
+            <div class="manager-hero-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4">
+
+        {% for label, value in stat_cards %}
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="manager-stat-card">
+
+                <div class="manager-stat-top">
+                    <div class="manager-stat-icon stat-purple">
+                        <i class="bi bi-bar-chart-line"></i>
+                    </div>
+                </div>
+
+                <h6>{{ label }}</h6>
+                <h2>{{ value }}</h2>
+
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="manager-stat-card">
+
+                <div class="manager-stat-top">
+                    <div class="manager-stat-icon stat-blue">
+                        <i class="bi bi-collection"></i>
+                    </div>
+                </div>
+
+                <h6>Total Complaints</h6>
+                <h2>{{ total_complaints }}</h2>
+
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="manager-stat-card">
+
+                <div class="manager-stat-top">
+                    <div class="manager-stat-icon stat-orange">
+                        <i class="bi bi-inbox"></i>
+                    </div>
+                </div>
+
+                <h6>Submitted</h6>
+                <h2>{{ submitted }}</h2>
+
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="manager-stat-card">
+
+                <div class="manager-stat-top">
+                    <div class="manager-stat-icon stat-purple">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                </div>
+
+                <h6>Assigned</h6>
+                <h2>{{ assigned }}</h2>
+
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="manager-stat-card">
+
+                <div class="manager-stat-top">
+                    <div class="manager-stat-icon stat-orange">
+                        <i class="bi bi-arrow-repeat"></i>
+                    </div>
+                </div>
+
+                <h6>In Progress</h6>
+                <h2>{{ in_progress }}</h2>
+
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="manager-stat-card">
+
+                <div class="manager-stat-top">
+                    <div class="manager-stat-icon stat-green">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+
+                <h6>Resolved</h6>
+                <h2>{{ resolved }}</h2>
+
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="manager-stat-card">
+
+                <div class="manager-stat-top">
+                    <div class="manager-stat-icon stat-slate">
+                        <i class="bi bi-lock"></i>
+                    </div>
+                </div>
+
+                <h6>Closed</h6>
+                <h2>{{ closed }}</h2>
+
+            </div>
+        </div>
+
+    </div>
+<!-- =====================================
+     ASSIGNMENT OVERSIGHT
+===================================== -->
+
+<div class="dashboard-panel mb-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h4 class="mb-1">
+                <i class="bi bi-person-check text-primary me-2"></i>
+                Assignment Oversight
+            </h4>
+
+            <p class="text-muted mb-0">
+                Monitor automatic assignments and complaints requiring attention.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Assignment Statistics -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="assignment-stat-card assignment-warning">
+
+                <div class="assignment-stat-icon">
+                    <i class="bi bi-exclamation-circle"></i>
+                </div>
+
+                <div>
+                    <h3>{{ unassigned_count }}</h3>
+                    <p>Unassigned Complaints</p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="assignment-stat-card assignment-auto">
+
+                <div class="assignment-stat-icon">
+                    <i class="bi bi-robot"></i>
+                </div>
+
+                <div>
+                    <h3>{{ automatic_assignment_count }}</h3>
+                    <p>Automatic Assignments</p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="assignment-stat-card assignment-manual">
+
+                <div class="assignment-stat-icon">
+                    <i class="bi bi-person-check"></i>
+                </div>
+
+                <div>
+                    <h3>{{ manual_assignment_count }}</h3>
+                    <p>Manual Assignments</p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Complaints Requiring Attention -->
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h5 class="mb-0">
+            <i class="bi bi-exclamation-triangle me-2 text-warning"></i>
+            Needs Manager Attention
+        </h5>
+
+    </div>
+
+    {% if unassigned_complaints %}
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Complaint</th>
+                        <th>Customer</th>
+                        <th>Department</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for complaint in unassigned_complaints %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ complaint.complaint_number }}</strong>
+                                <div class="small text-muted">
+                                    {{ complaint.title|truncatechars:35 }}
+                                </div>
+                            </td>
+
+                            <td>
+                                {{ complaint.user.username }}
+                            </td>
+
+                            <td>
+                                {{ complaint.department.name }}
+                            </td>
+
+                            <td>
+                                {{ complaint.priority }}
+                            </td>
+
+                            <td>
+                                {{ complaint.get_status_display }}
+                            </td>
+
+                            <td>
+                                {{ complaint.created_at|date:"d M Y" }}
+                            </td>
+
+                            <td>
+
+                                <a href="{% url 'assignments:complaint_detail' complaint.id %}"
+                                   class="btn btn-sm btn-primary">
+
+                                    <i class="bi bi-person-plus me-1"></i>
+                                    Assign
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="text-center py-4">
+
+            <i class="bi bi-check-circle text-success fs-1"></i>
+
+            <h6 class="mt-3">All complaints are assigned</h6>
+
+            <p class="text-muted mb-0">
+                There are currently no unassigned complaints requiring attention.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+    <!-- Analytics Heading -->
+    <div class="mb-3">
+        <h4 class="fw-bold text-dark">
+            <i class="bi bi-bar-chart-line me-2 text-primary"></i>Analytics Overview
+        </h4>
+        <p class="text-muted">
+            Visual insights into complaint performance and department operations.
+        </p>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+
+        <!-- Status Chart -->
+        <div class="col-lg-6">
+            <div class="manager-panel">
+
+                <h5 class="manager-panel-title">
+                    Complaint Status Distribution
+                </h5>
+
+                <p class="manager-panel-subtitle">
+                    Overview of complaint lifecycle statuses
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="statusChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Priority Chart -->
+        <div class="col-lg-6">
+            <div class="manager-panel">
+
+                <h5 class="manager-panel-title">
+                    Complaint Priority Distribution
+                </h5>
+
+                <p class="manager-panel-subtitle">
+                    Complaints categorized by priority
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="priorityChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Monthly Chart -->
+        <div class="col-lg-6">
+            <div class="manager-panel">
+
+                <h5 class="manager-panel-title">
+                    Monthly Complaint Trends
+                </h5>
+
+                <p class="manager-panel-subtitle">
+                    Complaint activity over time
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Agent Workload Chart -->
+        <div class="col-lg-6">
+            <div class="manager-panel">
+
+                <h5 class="manager-panel-title">
+                    Agent Workload Analysis
+                </h5>
+
+                <p class="manager-panel-subtitle">
+                    Current assignments compared with agent capacity
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="agentChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Complaints -->
+    <div class="manager-panel mb-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+
+            <div>
+                <h5 class="manager-panel-title">
+                    <i class="bi bi-clipboard2-list me-2 text-primary"></i>
+                    Recent Complaints
+                </h5>
+
+                <p class="manager-panel-subtitle mb-0">
+                    Latest complaints received by your department
+                </p>
+            </div>
+
+            <a href="{% url 'assignments:complaint_list' %}"
+               class="btn btn-primary btn-sm manager-btn">
+                View All Complaints
+                <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table manager-table">
+
+                <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Title</th>
+                        <th>Department</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for complaint in recent_complaints %}
+
+                    <tr>
+
+                        <td>
+                            <span class="complaint-number">
+                                {{ complaint.complaint_number }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="complaint-title">
+                                {{ complaint.title }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ complaint.department.name }}
+                        </td>
+
+                        <td>
+                            {{ complaint.category.name }}
+                        </td>
+
+                        <td>
+                            <span class="priority-badge priority-{{ complaint.priority|lower }}">
+                                {{ complaint.get_priority_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ complaint.status|lower }}">
+                                {{ complaint.get_status_display }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6">
+                            <div class="manager-empty">
+
+                                <div class="manager-empty-icon">
+                                    <i class="bi bi-inbox"></i>
+                                </div>
+
+                                <strong>No complaints available</strong>
+                                <p class="mb-0 mt-1">
+                                    Complaints will appear here when submitted.
+                                </p>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- Agent Workload Table -->
+    <div class="manager-panel">
+
+        <div class="mb-4">
+
+            <h5 class="manager-panel-title">
+                <i class="bi bi-people me-2 text-primary"></i>Agent Workload
+            </h5>
+
+            <p class="manager-panel-subtitle mb-0">
+                Monitor agent availability and assignment capacity.
+            </p>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table manager-table">
+
+                <thead>
+                    <tr>
+                        <th>Agent</th>
+                        <th>Department</th>
+                        <th>Availability</th>
+                        <th>Current Workload</th>
+                        <th>Maximum Workload</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in agent_workloads %}
+
+                    <tr>
+
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+
+                                <div class="manager-stat-icon stat-blue"
+                                     style="width:36px;height:36px;font-size:15px;">
+                                    <i class="bi bi-person"></i>
+                                </div>
+
+                                <strong class="text-dark">
+                                    {{ item.agent.username }}
+                                </strong>
+
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ item.department.name }}
+                        </td>
+
+                        <td>
+                            <span class="availability-badge">
+                                {{ item.availability }}
+                            </span>
+                        </td>
+
+                        <td class="workload-cell">
+
+                            <div class="workload-text">
+                                {{ item.workload }} / {{ item.max_workload }}
+                            </div>
+
+                            <div class="workload-progress">
+
+                                <div class="workload-progress-bar"
+                                     style="width:{% if item.max_workload > 0 %}{% widthratio item.workload item.max_workload 100 %}{% else %}0{% endif %}%;">
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+                            {{ item.max_workload }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5">
+
+                            <div class="manager-empty">
+
+                                <div class="manager-empty-icon">
+                                    <i class="bi bi-people"></i>
+                                </div>
+
+                                <strong>No active agents found</strong>
+                                <p class="mb-0 mt-1">
+                                    Agent workload information will appear here.
+                                </p>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Safely pass Django data to JavaScript -->
+
+{{ status_chart_labels|json_script:"status-labels" }}
+{{ status_chart_data|json_script:"status-data" }}
+
+{{ priority_chart_labels|json_script:"priority-labels" }}
+{{ priority_chart_data|json_script:"priority-data" }}
+
+{{ monthly_chart_labels|json_script:"monthly-labels" }}
+{{ monthly_chart_data|json_script:"monthly-data" }}
+
+{{ agent_chart_labels|json_script:"agent-labels" }}
+{{ agent_chart_data|json_script:"agent-data" }}
+{{ agent_max_workload_data|json_script:"agent-max-data" }}
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    function getData(id) {
+        const element = document.getElementById(id);
+        return element ? JSON.parse(element.textContent) : [];
+    }
+
+    const statusLabels = getData("status-labels");
+    const statusData = getData("status-data");
+
+    const priorityLabels = getData("priority-labels");
+    const priorityData = getData("priority-data");
+
+    const monthlyLabels = getData("monthly-labels");
+    const monthlyData = getData("monthly-data");
+
+    const agentLabels = getData("agent-labels");
+    const agentData = getData("agent-data");
+    const agentMaxData = getData("agent-max-data");
+
+    Chart.defaults.font.family = "Arial, sans-serif";
+    Chart.defaults.color = "#64748b";
+
+    // Status Doughnut Chart
+    new Chart(document.getElementById("statusChart"), {
+
+        type: "doughnut",
+
+        data: {
+            labels: statusLabels,
+
+            datasets: [{
+                data: statusData,
+
+                backgroundColor: [
+                    "#64748b",
+                    "#f59e0b",
+                    "#6366f1",
+                    "#0ea5e9",
+                    "#10b981",
+                    "#334155",
+                    "#f97316",
+                    "#8b5cf6"
+                ],
+
+                borderWidth: 3,
+                borderColor: "#ffffff"
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            cutout: "65%",
+
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true,
+                        pointStyle: "circle"
+                    }
+                }
+            }
+        }
+
+    });
+
+    // Priority Bar Chart
+    new Chart(document.getElementById("priorityChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: priorityLabels,
+
+            datasets: [{
+                label: "Complaints",
+                data: priorityData,
+
+                backgroundColor: [
+                    "#10b981",
+                    "#f59e0b",
+                    "#f97316",
+                    "#ef4444"
+                ],
+
+                borderRadius: 8,
+                borderSkipped: false
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    },
+
+                    grid: {
+                        color: "#f1f5f9"
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+
+    });
+
+    // Monthly Complaint Trends
+    new Chart(document.getElementById("monthlyChart"), {
+
+        type: "line",
+
+        data: {
+            labels: monthlyLabels,
+
+            datasets: [{
+                label: "Complaints Received",
+                data: monthlyData,
+
+                borderColor: "#6366f1",
+                backgroundColor: "rgba(99,102,241,0.12)",
+
+                fill: true,
+                tension: 0.4,
+
+                pointRadius: 4,
+                pointHoverRadius: 7,
+                pointBackgroundColor: "#6366f1"
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    },
+
+                    grid: {
+                        color: "#f1f5f9"
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+
+    });
+
+    // Agent Workload Horizontal Chart
+    new Chart(document.getElementById("agentChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: agentLabels,
+
+            datasets: [
+
+                {
+                    label: "Current Workload",
+                    data: agentData,
+
+                    backgroundColor: "#6366f1",
+                    borderRadius: 6
+                },
+
+                {
+                    label: "Maximum Workload",
+                    data: agentMaxData,
+
+                    backgroundColor: "#cbd5e1",
+                    borderRadius: 6
+                }
+
+            ]
+        },
+
+        options: {
+            indexAxis: "y",
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        usePointStyle: true,
+                        pointStyle: "circle"
+                    }
+                }
+            },
+
+            scales: {
+                x: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    },
+
+                    grid: {
+                        color: "#f1f5f9"
+                    }
+                },
+
+                y: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

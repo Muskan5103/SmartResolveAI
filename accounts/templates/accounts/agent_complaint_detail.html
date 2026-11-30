@@ -1,0 +1,684 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Complaint Details | SmartResolve AI{% endblock %}
+{% block page_heading %}Complaint Details{% endblock %}
+
+{% block content %}
+
+<style>
+    .detail-page {
+        padding: 5px;
+    }
+
+    .detail-hero {
+        background: linear-gradient(135deg, #172554, #2563eb);
+        color: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 25px rgba(37, 99, 235, .12);
+    }
+
+    .detail-hero h3 {
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .detail-hero p {
+        color: rgba(255,255,255,.8);
+        margin-bottom: 0;
+    }
+
+    .detail-panel {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 18px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(15,23,42,.04);
+        margin-bottom: 25px;
+    }
+
+    .detail-panel h5,
+    .detail-panel h4 {
+        color: #172033;
+        font-weight: 700;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .section-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 18px;
+    }
+
+    .info-item {
+        padding: 15px;
+        background: #f8fafc;
+        border-radius: 12px;
+        height: 100%;
+    }
+
+    .info-label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: #64748b;
+        margin-bottom: 7px;
+    }
+
+    .info-value {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0;
+        word-break: break-word;
+    }
+
+    .complaint-description {
+        background: #f8fafc;
+        border-radius: 14px;
+        padding: 20px;
+        color: #475569;
+        line-height: 1.8;
+    }
+
+    .priority-badge,
+    .status-badge {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .priority-low {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .priority-medium {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .priority-high {
+        background: #ffedd5;
+        color: #c2410c;
+    }
+
+    .priority-critical {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .status-submitted {
+        background: #e0f2fe;
+        color: #0369a1;
+    }
+
+    .status-under_review {
+        background: #ede9fe;
+        color: #6d28d9;
+    }
+
+    .status-assigned {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-in_progress {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-waiting_for_user {
+        background: #fce7f3;
+        color: #9d174d;
+    }
+
+    .status-resolved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-closed {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .status-reopened {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .detail-form-control {
+        border-radius: 11px;
+        border: 1px solid #dbe2ea;
+        padding: 12px 14px;
+    }
+
+    .detail-form-control:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+    }
+
+    .detail-btn {
+        border-radius: 10px;
+        padding: 11px 20px;
+        font-weight: 600;
+    }
+
+    .internal-note-panel {
+        border-left: 4px solid #f59e0b;
+    }
+
+    .public-update-panel {
+        border-left: 4px solid #2563eb;
+    }
+
+    .comment-card {
+        border: 1px solid #e5eaf1;
+        border-radius: 14px;
+        padding: 18px;
+        margin-bottom: 15px;
+        background: #fff;
+    }
+
+    .comment-card.internal {
+        background: #fffbeb;
+        border-color: #fde68a;
+    }
+
+    .comment-card.public {
+        background: #f8fafc;
+    }
+
+    .comment-message {
+        color: #475569;
+        line-height: 1.7;
+        margin-top: 12px;
+        margin-bottom: 0;
+        word-break: break-word;
+    }
+
+    .history-item {
+        position: relative;
+        padding: 0 0 25px 30px;
+        border-left: 2px solid #e2e8f0;
+        margin-left: 10px;
+    }
+
+    .history-item:last-child {
+        border-left: 2px solid transparent;
+        padding-bottom: 0;
+    }
+
+    .history-dot {
+        position: absolute;
+        left: -9px;
+        top: 2px;
+        width: 16px;
+        height: 16px;
+        background: #2563eb;
+        border: 3px solid #dbeafe;
+        border-radius: 50%;
+    }
+
+    .history-content {
+        background: #f8fafc;
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .history-content strong {
+        color: #1e293b;
+    }
+
+    .history-content p {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .empty-history {
+        text-align: center;
+        padding: 25px;
+        color: #94a3b8;
+    }
+
+    .back-btn {
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-weight: 600;
+    }
+
+    .form-help {
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    @media(max-width:768px) {
+        .detail-hero {
+            padding: 22px;
+        }
+
+        .detail-panel {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="detail-page">
+
+    <!-- Back Button -->
+    <div class="mb-4">
+        <a href="{% url 'accounts:agent_complaints' %}"
+           class="btn btn-outline-secondary back-btn">
+            <i class="bi bi-arrow-left me-2"></i>Back to My Complaints
+        </a>
+    </div>
+
+    <!-- Hero -->
+    <div class="detail-hero">
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+            <div>
+                <div class="mb-2">
+                    <span class="text-white-50 small">COMPLAINT</span>
+                </div>
+
+                <h3>{{ complaint.title }}</h3>
+
+                <p>
+                    <i class="bi bi-hash me-1"></i>
+                    {{ complaint.complaint_number }}
+                </p>
+            </div>
+
+            <div class="d-flex flex-column gap-2 align-items-start">
+                <span class="status-badge status-{{ complaint.status|lower }}">
+                    {{ complaint.get_status_display }}
+                </span>
+
+                <span class="priority-badge priority-{{ complaint.priority|lower }}">
+                    <i class="bi bi-flag me-1"></i>
+                    {{ complaint.get_priority_display }} Priority
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Complaint Information -->
+    <div class="detail-panel">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="bi bi-info-circle"></i>
+            </div>
+            <h5 class="mb-0">Complaint Information</h5>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-6 col-lg-4">
+                <div class="info-item">
+                    <div class="info-label">Category</div>
+                    <p class="info-value">
+                        {{ complaint.category.name }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="info-item">
+                    <div class="info-label">Department</div>
+                    <p class="info-value">
+                        {{ complaint.department.name }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="info-item">
+                    <div class="info-label">Priority</div>
+                    <p class="info-value">
+                        {{ complaint.get_priority_display }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="info-item">
+                    <div class="info-label">Submitted By</div>
+                    <p class="info-value">
+                        {% if complaint.user %}
+                            {{ complaint.user.get_full_name|default:complaint.user.username }}
+                        {% else %}
+                            Unknown user
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="info-item">
+                    <div class="info-label">Created At</div>
+                    <p class="info-value">
+                        {{ complaint.created_at|date:"d M Y, h:i A" }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="info-item">
+                    <div class="info-label">Assigned At</div>
+                    <p class="info-value">
+                        {{ assignment.assigned_at|date:"d M Y, h:i A" }}
+                    </p>
+                </div>
+            </div>
+
+            {% if complaint.resolved_at %}
+            <div class="col-md-6 col-lg-4">
+                <div class="info-item">
+                    <div class="info-label">Resolved At</div>
+                    <p class="info-value">
+                        {{ complaint.resolved_at|date:"d M Y, h:i A" }}
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <hr class="my-4">
+
+        <div class="section-heading mb-3">
+            <div class="section-icon">
+                <i class="bi bi-card-text"></i>
+            </div>
+            <h5 class="mb-0">Complaint Description</h5>
+        </div>
+
+        <div class="complaint-description">
+            {{ complaint.description|linebreaksbr }}
+        </div>
+
+    </div>
+
+    <!-- Update Status -->
+    {% if allowed_statuses %}
+
+    <div class="detail-panel">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="bi bi-arrow-repeat"></i>
+            </div>
+            <h5 class="mb-0">Update Complaint Status</h5>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="update_status">
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">New Status</label>
+
+                <select name="new_status"
+                        class="form-select detail-form-control"
+                        required>
+
+                    <option value="">Select Status</option>
+
+                    {% for value, label in status_choices %}
+                        {% if value in allowed_statuses %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endif %}
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Remarks</label>
+
+                <textarea
+                    name="remarks"
+                    class="form-control detail-form-control"
+                    rows="4"
+                    maxlength="2000"
+                    placeholder="Add remarks about this status change..."
+                ></textarea>
+
+                <div class="form-help mt-2">
+                    Explain the reason or progress associated with the status change.
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary detail-btn">
+                <i class="bi bi-check-circle me-2"></i>Update Status
+            </button>
+
+        </form>
+
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-info rounded-4">
+        <i class="bi bi-info-circle me-2"></i>
+        No further status updates are available for this complaint.
+    </div>
+
+    {% endif %}
+
+    <!-- Internal Note -->
+    <div class="detail-panel internal-note-panel">
+
+        <div class="section-heading">
+            <div class="section-icon" style="background:#fef3c7;color:#d97706;">
+                <i class="bi bi-lock"></i>
+            </div>
+            <h5 class="mb-0">Add Internal Note</h5>
+        </div>
+
+        <p class="form-help mb-3">
+            <i class="bi bi-shield-lock me-1"></i>
+            Internal notes are visible to staff only, not to the customer.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="add_comment">
+
+            <div class="mb-3">
+                <textarea
+                    name="message"
+                    class="form-control detail-form-control"
+                    rows="4"
+                    maxlength="5000"
+                    required
+                    placeholder="Write an internal note..."
+                ></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-outline-warning detail-btn">
+                <i class="bi bi-lock me-2"></i>Add Internal Note
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Public Customer Update -->
+    <div class="detail-panel public-update-panel">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="bi bi-chat-square-text"></i>
+            </div>
+            <h5 class="mb-0">Send Update to Customer</h5>
+        </div>
+
+        <p class="form-help mb-3">
+            <i class="bi bi-eye me-1"></i>
+            This message will be visible to the customer on their complaint tracking page.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="add_public_update">
+
+            <div class="mb-3">
+                <textarea
+                    name="message"
+                    class="form-control detail-form-control"
+                    rows="4"
+                    maxlength="5000"
+                    placeholder="Write an update for the customer..."
+                    required
+                ></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary detail-btn">
+                <i class="bi bi-send me-2"></i>Send Public Update
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Comments and Notes -->
+    <div class="detail-panel">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="bi bi-chat-dots"></i>
+            </div>
+            <h5 class="mb-0">Comments and Notes</h5>
+        </div>
+
+        {% for comment in comments %}
+
+            <div class="comment-card {% if comment.is_internal %}internal{% else %}public{% endif %}">
+
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+
+                    <div>
+                        <strong class="text-dark">
+                            {{ comment.user.get_full_name|default:comment.user.username }}
+                        </strong>
+
+                        <div class="mt-2">
+                            {% if comment.is_internal %}
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-lock me-1"></i>Internal Note
+                                </span>
+                            {% else %}
+                                <span class="badge bg-primary">
+                                    <i class="bi bi-eye me-1"></i>Public Update
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <small class="text-muted">
+                        <i class="bi bi-clock me-1"></i>
+                        {{ comment.created_at|date:"d M Y, h:i A" }}
+                    </small>
+
+                </div>
+
+                <p class="comment-message">
+                    {{ comment.message|linebreaksbr }}
+                </p>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-history">
+                <i class="bi bi-chat-square fs-2 d-block mb-2"></i>
+                No comments or notes available yet.
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Status History -->
+    <div class="detail-panel">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <h5 class="mb-0">Status History</h5>
+        </div>
+
+        {% for history in status_history %}
+
+            <div class="history-item">
+
+                <div class="history-dot"></div>
+
+                <div class="history-content">
+
+                    <strong>
+                        {{ history.old_status|default:"Initial Status" }}
+                        <i class="bi bi-arrow-right mx-1"></i>
+                        {{ history.new_status }}
+                    </strong>
+
+                    <p class="mt-2 mb-2">
+                        <i class="bi bi-person me-1"></i>
+                        {{ history.changed_by.username }}
+                        <span class="mx-1">·</span>
+                        <i class="bi bi-clock me-1"></i>
+                        {{ history.created_at|date:"d M Y, h:i A" }}
+                    </p>
+
+                    {% if history.remarks %}
+                        <div class="mt-2 text-dark">
+                            {{ history.remarks|linebreaksbr }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-history">
+                <i class="bi bi-clock-history fs-2 d-block mb-2"></i>
+                No status history available.
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

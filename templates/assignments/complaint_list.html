@@ -1,0 +1,250 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Complaints | SmartResolve AI{% endblock %}
+{% block page_heading %}Complaint Management{% endblock %}
+
+{% block content %}
+
+
+
+<div class="complaints-page container-fluid">
+
+    <!-- HEADER -->
+    <div class="cp-hero">
+        <div class="cp-hero-content">
+
+            <div class="cp-hero-icon">
+                <i class="bi bi-clipboard2-check"></i>
+            </div>
+
+            <h2>Complaint Management</h2>
+
+            <p>
+                Monitor, filter and manage complaints across departments.
+            </p>
+
+        </div>
+    </div>
+
+    <!-- FILTER SECTION -->
+    <div class="cp-panel p-4 mb-4">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="cp-filter-icon">
+                <i class="bi bi-funnel"></i>
+            </div>
+
+            <div>
+                <div class="cp-section-title">Filter Complaints</div>
+                <div class="cp-section-subtitle">
+                    Find complaints using search, status or priority.
+                </div>
+            </div>
+        </div>
+
+        <form method="GET">
+
+            <div class="row g-3">
+
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label fw-semibold">Search</label>
+
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"
+                              style="border-radius:12px 0 0 12px;">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+
+                        <input type="text"
+                               name="search"
+                               class="form-control border-start-0"
+                               placeholder="Search complaints..."
+                               value="{{ search }}"
+                               style="border-radius:0 12px 12px 0;">
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label fw-semibold">Status</label>
+
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+
+                        {% for value, label in status_choices %}
+                            <option value="{{ value }}"
+                                {% if selected_status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label fw-semibold">Priority</label>
+
+                    <select name="priority" class="form-select">
+                        <option value="">All Priorities</option>
+
+                        {% for value, label in priority_choices %}
+                            <option value="{{ value }}"
+                                {% if selected_priority == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-6 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel-fill me-1"></i>
+                        Apply Filters
+                    </button>
+                </div>
+
+            </div>
+
+            {% if search or selected_status or selected_priority %}
+                <div class="mt-3">
+                    <a href="{% url 'assignments:complaint_list' %}"
+                       class="text-decoration-none small">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Clear all filters
+                    </a>
+                </div>
+            {% endif %}
+
+        </form>
+    </div>
+
+    <!-- TABLE -->
+    <div class="cp-panel overflow-hidden">
+
+        <div class="p-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+            <div>
+                <div class="cp-section-title">
+                    <i class="bi bi-list-ul text-primary me-2"></i>
+                    All Complaints
+                </div>
+
+                <div class="cp-section-subtitle mt-1">
+                    Complaint records and their current status
+                </div>
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table cp-table mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Complaint</th>
+                        <th>User</th>
+                        <th>Department</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for complaint in complaints %}
+
+                        <tr>
+
+                            <!-- ID -->
+                            <td>
+                                <a href="{% url 'assignments:complaint_detail' complaint.id %}"
+                                   class="cp-id">
+                                    {{ complaint.complaint_number }}
+                                </a>
+                            </td>
+
+                            <!-- TITLE -->
+                            <td>
+                                <div class="cp-title">
+                                    {{ complaint.title }}
+                                </div>
+                            </td>
+
+                            <!-- USER -->
+                            <td>
+                                <div class="cp-user">
+                                    <div class="cp-avatar">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+
+                                    <span class="small fw-medium">
+                                        {{ complaint.user|default:"Deleted User" }}
+                                    </span>
+                                </div>
+                            </td>
+
+                            <!-- DEPARTMENT -->
+                            <td>
+                                <span class="small fw-medium">
+                                    {{ complaint.department.name }}
+                                </span>
+                            </td>
+
+                            <!-- PRIORITY -->
+                            <td>
+                                <span class="cp-badge priority-{{ complaint.priority|lower }}">
+                                    <i class="bi bi-flag-fill me-1"></i>
+                                    {{ complaint.get_priority_display }}
+                                </span>
+                            </td>
+
+                            <!-- STATUS -->
+                            <td>
+                                <span class="cp-badge status-{{ complaint.status|lower }}">
+                                    {{ complaint.get_status_display }}
+                                </span>
+                            </td>
+
+                            <!-- DATE -->
+                            <td>
+                                <span class="cp-date">
+                                    <i class="bi bi-calendar3 me-1"></i>
+                                    {{ complaint.created_at|date:"d M Y" }}
+                                </span>
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="7">
+                                <div class="cp-empty">
+                                    <div class="cp-empty-icon">
+                                        <i class="bi bi-inbox"></i>
+                                    </div>
+
+                                    <h5 class="fw-bold">No Complaints Found</h5>
+
+                                    <p class="text-muted mb-0">
+                                        Try changing your search or filter criteria.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

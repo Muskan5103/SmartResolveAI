@@ -1,0 +1,859 @@
+{% extends 'base.html' %}
+
+{% block title %}Complaint Tracking | SmartResolve AI{% endblock %}
+{% block page_heading %}Complaint Tracking{% endblock %}
+
+{% block content %}
+
+<style>
+    .tracking-page {
+        padding: 10px 6px 30px;
+    }
+
+    .tracking-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed, #9333ea);
+        border-radius: 24px;
+        padding: 32px;
+        color: white;
+        margin-bottom: 25px;
+        box-shadow: 0 12px 35px rgba(79, 70, 229, 0.16);
+    }
+
+    .tracking-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .tracking-hero h3 {
+        font-size: 26px;
+        font-weight: 750;
+        margin-bottom: 12px;
+    }
+
+    .tracking-hero p {
+        color: rgba(255,255,255,0.85);
+        margin-bottom: 0;
+    }
+
+    .tracking-decoration {
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        top: -55px;
+        right: -40px;
+        background: rgba(255,255,255,0.10);
+        border-radius: 50%;
+    }
+
+    .tracking-decoration-two {
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        bottom: -80px;
+        right: 120px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 50%;
+    }
+
+    .tracking-status-badge {
+        display: inline-block;
+        background: rgba(255,255,255,0.18);
+        border: 1px solid rgba(255,255,255,0.25);
+        color: white;
+        padding: 9px 15px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 700;
+        backdrop-filter: blur(5px);
+    }
+
+    .tracking-card {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 22px;
+        padding: 26px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(15,23,42,0.025);
+    }
+
+    .tracking-card-title {
+        color: #111827;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .tracking-card-subtitle {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-bottom: 24px;
+    }
+
+    .tracking-info-item {
+        background: #f8fafc;
+        border: 1px solid #edf0f5;
+        border-radius: 15px;
+        padding: 18px;
+        height: 100%;
+    }
+
+    .tracking-info-label {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+
+    .tracking-info-value {
+        color: #1e293b;
+        font-size: 15px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .tracking-description {
+        background: #f8fafc;
+        border: 1px solid #edf0f5;
+        border-radius: 16px;
+        padding: 20px;
+        color: #475569;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+    }
+
+    .tracking-priority {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .priority-low {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .priority-medium {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .priority-high {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .priority-critical {
+        background: #991b1b;
+        color: white;
+    }
+
+    .tracking-agent-card {
+        background: linear-gradient(135deg, #f5f3ff, #eef2ff);
+        border: 1px solid #e0e7ff;
+        border-radius: 18px;
+        padding: 24px;
+    }
+
+    .tracking-agent-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .tracking-agent-name {
+        color: #1e293b;
+        font-weight: 700;
+        font-size: 17px;
+    }
+
+    .tracking-agent-meta {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .tracking-no-agent {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 15px;
+        padding: 18px;
+        color: #92400e;
+    }
+
+    /* Timeline */
+
+    .tracking-timeline {
+        position: relative;
+        padding-left: 10px;
+    }
+
+    .timeline-item {
+        position: relative;
+        display: flex;
+        gap: 18px;
+        padding-bottom: 30px;
+    }
+
+    .timeline-item:last-child {
+        padding-bottom: 0;
+    }
+
+    .timeline-marker {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        border-radius: 50%;
+        background: #eef2ff;
+        border: 2px solid #c7d2fe;
+        color: #4f46e5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        z-index: 2;
+    }
+
+    .timeline-item:not(:last-child) .timeline-marker::after {
+        content: "";
+        position: absolute;
+        width: 2px;
+        height: calc(100% + 32px);
+        top: 38px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #e2e8f0;
+        z-index: -1;
+    }
+
+    .timeline-content {
+        padding-top: 5px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .timeline-status {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 6px;
+    }
+
+    .timeline-date {
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    .timeline-current .timeline-marker {
+        background: #4f46e5;
+        border-color: #4f46e5;
+        color: white;
+        box-shadow: 0 0 0 5px #eef2ff;
+    }
+
+    .timeline-current .timeline-status {
+        color: #4f46e5;
+    }
+
+    .timeline-note {
+        margin-top: 10px;
+        padding: 12px 15px;
+        background: #f8fafc;
+        border-radius: 12px;
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    /* Attachments */
+
+    .tracking-attachment {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: #f8fafc;
+        border: 1px solid #edf0f5;
+        border-radius: 15px;
+        padding: 17px;
+        margin-bottom: 12px;
+    }
+
+    .tracking-attachment-icon {
+        width: 45px;
+        height: 45px;
+        min-width: 45px;
+        border-radius: 13px;
+        background: #eef2ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .tracking-attachment-name {
+        font-weight: 600;
+        color: #334155;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Comments */
+
+    .tracking-comment {
+        background: #f8fafc;
+        border: 1px solid #edf0f5;
+        border-radius: 17px;
+        padding: 20px;
+        margin-bottom: 15px;
+    }
+
+    .tracking-comment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .tracking-comment-author {
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .tracking-comment-date {
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
+    .tracking-comment-message {
+        margin-top: 14px;
+        color: #475569;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+    }
+
+    .tracking-empty {
+        text-align: center;
+        padding: 35px 20px;
+    }
+
+    .tracking-empty-icon {
+        font-size: 40px;
+        margin-bottom: 12px;
+    }
+
+    .tracking-empty-title {
+        font-weight: 700;
+        color: #334155;
+    }
+
+    .tracking-empty-text {
+        color: #94a3b8;
+        font-size: 14px;
+    }
+
+    .tracking-back-btn {
+        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 13px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #475569;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.25s;
+    }
+
+    .tracking-back-btn:hover {
+        background: #f8fafc;
+        color: #1e293b;
+        transform: translateY(-1px);
+    }
+
+    @media(max-width: 768px) {
+        .tracking-hero {
+            padding: 25px;
+        }
+
+        .tracking-hero h3 {
+            font-size: 22px;
+        }
+
+        .tracking-card {
+            padding: 20px;
+        }
+
+        .tracking-info-item {
+            padding: 15px;
+        }
+    }
+</style>
+
+
+<div class="container-fluid tracking-page">
+
+
+    <!-- Complaint Header -->
+    <div class="tracking-hero">
+
+        <div class="tracking-decoration"></div>
+        <div class="tracking-decoration-two"></div>
+
+        <div class="tracking-hero-content">
+
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+                <div>
+
+                    <div class="mb-3">
+                        <span class="tracking-status-badge">
+                            {{ complaint.get_status_display }}
+                        </span>
+                    </div>
+
+                    <h3>{{ complaint.title }}</h3>
+
+                    <p>
+                        Complaint ID: {{ complaint.complaint_number }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Complaint Details -->
+    <div class="tracking-card">
+
+        <h5 class="tracking-card-title">
+            Complaint Information
+        </h5>
+
+        <p class="tracking-card-subtitle">
+            Details related to your submitted complaint
+        </p>
+
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6 col-lg-3">
+
+                <div class="tracking-info-item">
+
+                    <div class="tracking-info-label">
+                        Category
+                    </div>
+
+                    <div class="tracking-info-value">
+                        {{ complaint.category.name }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-6 col-lg-3">
+
+                <div class="tracking-info-item">
+
+                    <div class="tracking-info-label">
+                        Department
+                    </div>
+
+                    <div class="tracking-info-value">
+                        {{ complaint.department.name }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-6 col-lg-3">
+
+                <div class="tracking-info-item">
+
+                    <div class="tracking-info-label">
+                        Priority
+                    </div>
+
+                    <div class="tracking-info-value">
+
+                        <span class="tracking-priority priority-{{ complaint.priority|lower }}">
+                            {{ complaint.get_priority_display }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-6 col-lg-3">
+
+                <div class="tracking-info-item">
+
+                    <div class="tracking-info-label">
+                        Submitted At
+                    </div>
+
+                    <div class="tracking-info-value">
+                        {{ complaint.created_at|date:"d M Y, h:i A" }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% if complaint.resolved_at %}
+
+                <div class="col-md-6">
+
+                    <div class="tracking-info-item">
+
+                        <div class="tracking-info-label">
+                            Resolved At
+                        </div>
+
+                        <div class="tracking-info-value">
+                            {{ complaint.resolved_at|date:"d M Y, h:i A" }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="tracking-info-label mb-2">
+            Complaint Description
+        </div>
+
+        <div class="tracking-description">
+            {{ complaint.description|linebreaksbr }}
+        </div>
+
+    </div>
+
+
+    <!-- Assigned Agent -->
+    <div class="tracking-card">
+
+        <h5 class="tracking-card-title">
+            Assigned Support Agent
+        </h5>
+
+        <p class="tracking-card-subtitle">
+            Your complaint's support information
+        </p>
+
+
+        {% if current_assignment %}
+
+            <div class="tracking-agent-card">
+
+                <div class="d-flex align-items-start gap-3 flex-wrap">
+
+                    <div class="tracking-agent-icon">
+                        👨‍💻
+                    </div>
+
+                    <div class="flex-grow-1">
+
+                        <div class="tracking-agent-name">
+
+                            {{ current_assignment.agent.get_full_name|default:current_assignment.agent.username }}
+
+                        </div>
+
+                        <div class="tracking-agent-meta mt-1">
+                            {{ complaint.department.name }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="row g-3 mt-3">
+
+                    <div class="col-md-6">
+
+                        <div class="tracking-info-item">
+
+                            <div class="tracking-info-label">
+                                Assigned On
+                            </div>
+
+                            <div class="tracking-info-value">
+                                {{ current_assignment.assigned_at|date:"d M Y, h:i A" }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <div class="tracking-info-item">
+
+                            <div class="tracking-info-label">
+                                Assignment Type
+                            </div>
+
+                            <div class="tracking-info-value">
+                                {{ current_assignment.get_assignment_type_display }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="tracking-no-agent">
+
+                <strong>⏳ Awaiting Assignment</strong>
+
+                <div class="mt-2">
+                    Your complaint is awaiting assignment to a support agent.
+                    Our team will assign an agent as soon as possible.
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Timeline -->
+    <div class="tracking-card">
+
+        <h5 class="tracking-card-title">
+            Complaint Progress
+        </h5>
+
+        <p class="tracking-card-subtitle">
+            Follow the status history of your complaint
+        </p>
+
+
+        {% if status_history %}
+
+            <div class="tracking-timeline">
+
+                {% for item in status_history %}
+
+                    <div class="timeline-item
+                        {% if forloop.first %}timeline-current{% endif %}">
+
+                        <div class="timeline-marker">
+                            {% if forloop.first %}
+                                ✓
+                            {% else %}
+                                ●
+                            {% endif %}
+                        </div>
+
+
+                        <div class="timeline-content">
+
+                            <div class="timeline-status">
+                                {{ item.get_new_status_display|default:item.new_status }}
+                            </div>
+
+                            <div class="timeline-date">
+                                {{ item.created_at|date:"d M Y, h:i A" }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="tracking-empty">
+
+                <div class="tracking-empty-icon">
+                    ⏳
+                </div>
+
+                <div class="tracking-empty-title">
+                    Waiting for First Update
+                </div>
+
+                <div class="tracking-empty-text">
+                    Your complaint has been submitted and is awaiting its first status update.
+                </div>
+
+            </div>
+
+        {% endif %}
+
+
+        <div class="mt-4 p-3 rounded-4"
+             style="background:#eef2ff;border:1px solid #e0e7ff;">
+
+            <div class="small text-muted mb-1">
+                Current Status
+            </div>
+
+            <div class="fw-bold" style="color:#4f46e5;">
+                {{ complaint.get_status_display }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Attachments -->
+    <div class="tracking-card">
+
+        <h5 class="tracking-card-title">
+            Supporting Documents
+        </h5>
+
+        <p class="tracking-card-subtitle">
+            Files submitted with your complaint
+        </p>
+
+
+        {% for attachment in attachments %}
+
+            <div class="tracking-attachment">
+
+                <div class="tracking-attachment-icon">
+                    📎
+                </div>
+
+                <div class="tracking-attachment-name">
+                    {{ attachment.file_name }}
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="tracking-empty">
+
+                <div class="tracking-empty-icon">
+                    📁
+                </div>
+
+                <div class="tracking-empty-title">
+                    No Documents Attached
+                </div>
+
+                <div class="tracking-empty-text">
+                    No supporting documents were uploaded with this complaint.
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Public Updates -->
+    <div class="tracking-card">
+
+        <h5 class="tracking-card-title">
+            Updates from Support Team
+        </h5>
+
+        <p class="tracking-card-subtitle">
+            Messages and updates shared with you by the support team
+        </p>
+
+
+        {% for comment in public_comments %}
+
+            <div class="tracking-comment">
+
+                <div class="tracking-comment-header">
+
+                    <div class="tracking-comment-author">
+                        {{ comment.user.get_full_name|default:comment.user.username }}
+                    </div>
+
+                    <div class="tracking-comment-date">
+                        {{ comment.created_at|date:"d M Y, h:i A" }}
+                    </div>
+
+                </div>
+
+
+                <div class="tracking-comment-message">
+                    {{ comment.message|linebreaksbr }}
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="tracking-empty">
+
+                <div class="tracking-empty-icon">
+                    💬
+                </div>
+
+                <div class="tracking-empty-title">
+                    No Updates Yet
+                </div>
+
+                <div class="tracking-empty-text">
+                    Public updates from the support team will appear here.
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Back Button -->
+    <div class="mb-4">
+
+        <a href="{% url 'accounts:customer_complaints' %}"
+           class="tracking-back-btn">
+            ← Back to My Complaints
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

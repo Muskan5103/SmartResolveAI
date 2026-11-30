@@ -1,0 +1,447 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Agent Management | SmartResolve AI{% endblock %}
+{% block page_heading %}Agent Management{% endblock %}
+
+{% block content %}
+
+
+
+<div class="agent-management-page container-fluid">
+
+    <!-- HERO -->
+    <div class="am-hero">
+
+        <div class="am-hero-content">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-4">
+
+                <div>
+                    <div class="am-hero-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                    <h2>Agent Management</h2>
+
+                    <p>
+                        Monitor your department's support agents,
+                        availability and workload.
+                    </p>
+                </div>
+
+                <div>
+                    <a href="{% url 'departments:agent_performance' %}"
+                       class="btn btn-light">
+                        <i class="bi bi-bar-chart-line me-2"></i>
+                        Performance Analytics
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="am-stat am-stat-total">
+
+                <div class="am-stat-top">
+                    <div class="am-stat-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right am-stat-decoration"></i>
+                </div>
+
+                <div class="am-stat-label">Total Agents</div>
+                <div class="am-stat-value">{{ total_agents }}</div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="am-stat am-stat-available">
+
+                <div class="am-stat-top">
+                    <div class="am-stat-icon">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+
+                    <i class="bi bi-check-circle am-stat-decoration"></i>
+                </div>
+
+                <div class="am-stat-label">Available Agents</div>
+                <div class="am-stat-value">{{ available_agents }}</div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="am-stat am-stat-busy">
+
+                <div class="am-stat-top">
+                    <div class="am-stat-icon">
+                        <i class="bi bi-person-workspace"></i>
+                    </div>
+
+                    <i class="bi bi-clock am-stat-decoration"></i>
+                </div>
+
+                <div class="am-stat-label">Busy Agents</div>
+                <div class="am-stat-value">{{ busy_agents }}</div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="am-stat am-stat-offline">
+
+                <div class="am-stat-top">
+                    <div class="am-stat-icon">
+                        <i class="bi bi-person-x"></i>
+                    </div>
+
+                    <i class="bi bi-dash-circle am-stat-decoration"></i>
+                </div>
+
+                <div class="am-stat-label">Offline Agents</div>
+                <div class="am-stat-value">{{ offline_agents }}</div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- AGENT LIST PANEL -->
+    <div class="am-panel overflow-hidden">
+
+        <!-- HEADER -->
+        <div class="p-4">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="am-section-icon">
+                        <i class="bi bi-person-lines-fill"></i>
+                    </div>
+
+                    <div>
+                        <div class="am-section-title">Support Agents</div>
+                        <div class="am-section-subtitle">
+                            Manage agent availability and workload
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FILTERS -->
+        <div class="px-4 pb-4">
+
+            <div class="p-3 rounded-4" style="background:#fafbff;border:1px solid #edf1f7;">
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-funnel text-primary"></i>
+                    <strong class="text-dark">Filter Agents</strong>
+                </div>
+
+                <form method="GET">
+
+                    <div class="row g-3">
+
+                        <div class="col-lg-5 col-md-6">
+
+                            <label class="form-label fw-semibold">Search</label>
+
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"
+                                      style="border-radius:12px 0 0 12px;">
+                                    <i class="bi bi-search text-muted"></i>
+                                </span>
+
+                                <input type="text"
+                                       name="search"
+                                       class="form-control border-start-0"
+                                       placeholder="Agent name or employee code..."
+                                       value="{{ search }}"
+                                       style="border-radius:0 12px 12px 0;">
+                            </div>
+
+                        </div>
+
+                        <div class="col-lg-3 col-md-6">
+
+                            <label class="form-label fw-semibold">Availability</label>
+
+                            <select name="availability" class="form-select">
+
+                                <option value="">All Availability</option>
+
+                                {% for value, label in availability_choices %}
+                                    <option value="{{ value }}"
+                                        {% if selected_availability == value %}
+                                            selected
+                                        {% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-lg-2 col-md-6">
+
+                            <label class="form-label fw-semibold">Account</label>
+
+                            <select name="active" class="form-select">
+
+                                <option value="">All Agents</option>
+
+                                <option value="active"
+                                    {% if selected_active == "active" %}selected{% endif %}>
+                                    Active
+                                </option>
+
+                                <option value="inactive"
+                                    {% if selected_active == "inactive" %}selected{% endif %}>
+                                    Inactive
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-lg-2 col-md-6 d-flex align-items-end">
+
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-funnel-fill me-1"></i>
+                                Filter
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    {% if search or selected_availability or selected_active %}
+                        <div class="mt-3">
+                            <a href="{% url 'departments:agent_list' %}"
+                               class="text-decoration-none small">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Clear filters
+                            </a>
+                        </div>
+                    {% endif %}
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-responsive">
+
+            <table class="table am-table mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Agent</th>
+                        <th>Employee Code</th>
+                        <th>Department</th>
+                        <th>Availability</th>
+                        <th>Workload</th>
+                        <th>Utilization</th>
+                        <th>Account</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in agent_data %}
+
+                        <tr>
+
+                            <!-- AGENT -->
+                            <td>
+
+                                <div class="d-flex align-items-center gap-3">
+
+                                    <div class="am-avatar">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+
+                                    <div>
+                                        <div class="am-agent-name">
+                                            {{ item.user.username }}
+                                        </div>
+
+                                        <div class="am-agent-meta">
+                                            Support Agent
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <!-- EMPLOYEE CODE -->
+                            <td>
+                                <span class="fw-semibold text-dark">
+                                    {{ item.profile.employee_code }}
+                                </span>
+                            </td>
+
+                            <!-- DEPARTMENT -->
+                            <td>
+                                <span class="small fw-medium">
+                                    {{ item.department.name }}
+                                </span>
+                            </td>
+
+                            <!-- AVAILABILITY -->
+                            <td>
+
+                                {% if item.profile.availability == "AVAILABLE" %}
+
+                                    <span class="am-badge am-available">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Available
+                                    </span>
+
+                                {% elif item.profile.availability == "BUSY" %}
+
+                                    <span class="am-badge am-busy">
+                                        <i class="bi bi-clock me-1"></i>
+                                        Busy
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="am-badge am-offline">
+                                        <i class="bi bi-dash-circle me-1"></i>
+                                        Offline
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- WORKLOAD -->
+                            <td>
+
+                                <div class="fw-semibold text-dark">
+                                    {{ item.workload }}/{{ item.max_workload }}
+                                </div>
+
+                                <div class="small text-muted">
+                                    Active complaints
+                                </div>
+
+                            </td>
+
+                            <!-- UTILIZATION -->
+                            <td>
+
+                                <div class="am-workload">
+
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <small class="fw-semibold text-dark">
+                                            {{ item.utilization }}%
+                                        </small>
+                                    </div>
+
+                                    <div class="am-progress">
+
+                                        <div class="am-progress-bar"
+                                             role="progressbar"
+                                             style="width: {{ item.utilization }}%;"
+                                             aria-valuenow="{{ item.utilization }}"
+                                             aria-valuemin="0"
+                                             aria-valuemax="100">
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <!-- ACCOUNT STATUS -->
+                            <td>
+
+                                {% if item.profile.is_active %}
+
+                                    <span class="am-badge am-active">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Active
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="am-badge am-inactive">
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        Inactive
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- ACTION -->
+                            <td>
+
+                                <a href="{% url 'departments:agent_detail' item.profile.id %}"
+                                   class="btn btn-outline-primary btn-sm am-view-btn">
+
+                                    <i class="bi bi-eye me-1"></i>
+                                    View Profile
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="8">
+
+                                <div class="text-center py-5">
+
+                                    <i class="bi bi-people fs-1 text-muted d-block mb-3"></i>
+
+                                    <h5 class="fw-bold">No Agents Found</h5>
+
+                                    <p class="text-muted mb-0">
+                                        Try changing your search or filter criteria.
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

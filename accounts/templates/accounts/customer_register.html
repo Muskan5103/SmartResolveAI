@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Registration | SmartResolve AI{% endblock %}
+{% block page_heading %}Customer Registration{% endblock %}
+
+{% block content %}
+
+
+
+
+
+    <div class="registration-wrapper">
+
+        <div class="registration-card">
+
+            <!-- Header -->
+            <div class="registration-header">
+
+                <div class="registration-header-decoration"></div>
+                <div class="registration-header-decoration-two"></div>
+
+                <div class="registration-header-content">
+
+                    <h3>Create Your Account ✨</h3>
+
+                    <p>
+                        Join SmartResolve AI to submit complaints
+                        and track their resolution.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- Form -->
+            <div class="registration-body">
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="registration-error">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+
+                    {% for field in form %}
+
+                        <div class="registration-field">
+
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <div class="registration-help">
+                                    {{ field.help_text }}
+                                </div>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <div class="text-danger small mt-2">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+
+                    <button type="submit" class="registration-submit">
+                        Create Account →
+                    </button>
+
+                </form>
+
+
+                <div class="registration-login">
+
+                    Already have an account?
+
+                    <a href="{% url 'accounts:login' %}">
+                        Login here
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+{% endblock %}

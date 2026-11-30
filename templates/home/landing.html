@@ -1,0 +1,837 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartResolve AI | Smart Complaint Management{% endblock %}
+
+{% block content %}
+
+<div class="landing-page">
+<!-- GUEST NAVBAR -->
+
+<!-- PUBLIC NAVBAR -->
+
+<nav class="landing-navbar">
+    <div class="landing-navbar-container">
+
+        <!-- BRAND -->
+        <a href="{% url 'home:landing' %}" class="landing-navbar-brand">
+            <span class="landing-brand-icon">
+                <i class="bi bi-shield-check"></i>
+            </span>
+
+            <span>SmartResolve <span class="brand-ai">AI</span></span>
+        </a>
+
+        <!-- MOBILE TOGGLE -->
+        <button
+            class="landing-navbar-toggle"
+            type="button"
+            id="landingMenuToggle"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+            aria-controls="landingNavbarMenu">
+
+            <i class="bi bi-list"></i>
+        </button>
+
+        <!-- NAVIGATION -->
+        <div class="landing-navbar-menu" id="landingNavbarMenu">
+
+            <div class="landing-navbar-links">
+
+                <a href="{% url 'home:landing' %}" class="landing-nav-link">
+                    Home
+                </a>
+
+                <a href="#about" class="landing-nav-link">
+                    About
+                </a>
+
+                <a href="#features" class="landing-nav-link">
+                    Features
+                </a>
+
+                <a href="#how-it-works" class="landing-nav-link">
+                    How It Works
+                </a>
+
+                <a href="#contact" class="landing-nav-link">
+                    Contact
+                </a>
+
+            </div>
+
+            <!-- AUTH BUTTONS -->
+            <div class="landing-navbar-actions">
+
+                <a href="{% url 'accounts:login' %}"
+                   class="landing-navbar-login">
+                    Login
+                </a>
+
+                <a href="{% url 'accounts:customer_register' %}"
+                   class="landing-navbar-register">
+                    Register
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+    <!-- HERO -->
+    <section class="landing-hero">
+    <div class="landing-hero-content">
+
+        <!-- Left Content -->
+        <div class="landing-hero-text">
+
+            <div class="landing-badge">
+                <i class="bi bi-stars"></i>
+                AI-Powered Complaint Management
+            </div>
+
+            <h1>
+                Complaints handled
+                <span>smarter, faster.</span>
+            </h1>
+
+            <p class="landing-description">
+                Simplify complaint management with intelligent categorization,
+                smart assignment, real-time tracking and AI-powered insights.
+                Deliver better customer experiences with SmartResolve AI.
+            </p>
+
+            <div class="landing-actions">
+
+                <a href="{% url 'accounts:customer_register' %}"
+                   class="landing-btn-primary">
+                    Get Started
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+                <a href="#how-it-works"
+                   class="landing-btn-secondary">
+                    <i class="bi bi-play-circle"></i>
+                    How It Works
+                </a>
+
+            </div>
+
+            <div class="landing-trust">
+
+                <div class="landing-trust-item">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Smart complaint routing
+                </div>
+
+                <div class="landing-trust-item">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Real-time tracking
+                </div>
+
+                <div class="landing-trust-item">
+                    <i class="bi bi-check-circle-fill"></i>
+                    AI-powered insights
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Right Visual -->
+        <div class="landing-hero-visual">
+
+            <div class="hero-dashboard-card">
+
+                <div class="hero-dashboard-header">
+                    <div>
+                        <span class="hero-small-label">
+                            Complaint Overview
+                        </span>
+
+                        <h3>Smart Dashboard</h3>
+                    </div>
+
+                    <div class="hero-icon-box">
+                        <i class="bi bi-activity"></i>
+                    </div>
+                </div>
+
+
+                <div class="hero-complaint-card">
+
+                    <div class="hero-complaint-icon">
+                        <i class="bi bi-clipboard-data"></i>
+                    </div>
+
+                    <div class="hero-complaint-info">
+                        <small>Complaint</small>
+                        <strong>#SR-2026-001</strong>
+                    </div>
+
+                    <span class="hero-status">
+                        In Progress
+                    </span>
+
+                </div>
+
+
+                <div class="hero-progress-section">
+
+                    <div class="hero-progress-header">
+                        <span>Resolution progress</span>
+                        <strong>75%</strong>
+                    </div>
+
+                    <div class="hero-progress-bar">
+                        <div class="hero-progress-fill"></div>
+                    </div>
+
+                </div>
+
+
+                <div class="hero-timeline">
+
+                    <div class="hero-timeline-item completed">
+                        <div class="hero-timeline-icon">
+                            <i class="bi bi-check"></i>
+                        </div>
+
+                        <div>
+                            <strong>Complaint submitted</strong>
+                            <small>Request received</small>
+                        </div>
+                    </div>
+
+
+                    <div class="hero-timeline-item completed">
+                        <div class="hero-timeline-icon">
+                            <i class="bi bi-check"></i>
+                        </div>
+
+                        <div>
+                            <strong>AI analysis completed</strong>
+                            <small>Category and priority identified</small>
+                        </div>
+                    </div>
+
+
+                    <div class="hero-timeline-item active">
+                        <div class="hero-timeline-icon">
+                            <i class="bi bi-arrow-repeat"></i>
+                        </div>
+
+                        <div>
+                            <strong>Complaint in progress</strong>
+                            <small>Assigned to support agent</small>
+                        </div>
+                    </div>
+
+
+                    <div class="hero-timeline-item">
+                        <div class="hero-timeline-icon">
+                            <i class="bi bi-check2-circle"></i>
+                        </div>
+
+                        <div>
+                            <strong>Resolution</strong>
+                            <small>Awaiting completion</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Floating Card -->
+            <div class="hero-floating-card">
+
+                <div class="hero-floating-icon">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                </div>
+
+                <div>
+                    <strong>AI Smart Assignment</strong>
+                    <small>Intelligent complaint routing</small>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+    <!-- FEATURES -->
+    <section class="landing-section" id="features">
+
+        <div class="landing-section-heading">
+            <span class="landing-section-tag">FEATURES</span>
+
+            <h2>Complaint management, reimagined</h2>
+
+            <p>
+                Intelligent tools that help organizations handle complaints
+                more efficiently and improve the customer experience.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-3">
+                <div class="landing-feature-card">
+
+                    <div class="feature-icon feature-indigo">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+
+                    <h5>AI Categorization</h5>
+
+                    <p>
+                        Organize complaints into appropriate categories
+                        and departments for efficient handling.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="landing-feature-card">
+
+                    <div class="feature-icon feature-blue">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+
+                    <h5>Smart Assignment</h5>
+
+                    <p>
+                        Automatically assign complaints based on agent
+                        availability and workload.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="landing-feature-card">
+
+                    <div class="feature-icon feature-purple">
+                        <i class="bi bi-emoji-smile"></i>
+                    </div>
+
+                    <h5>Sentiment Analysis</h5>
+
+                    <p>
+                        Analyze complaint sentiment to help identify
+                        concerns and prioritize attention.
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="landing-feature-card">
+
+                    <div class="feature-icon feature-green">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+
+                    <h5>Complaint Tracking</h5>
+
+                    <p>
+                        Follow complaint progress and stay informed
+                        throughout the resolution process.
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- HOW IT WORKS -->
+    <section class="landing-how" id="how-it-works">
+
+        <div class="landing-section-heading">
+
+            <span class="landing-section-tag">HOW IT WORKS</span>
+
+            <h2>Simple from submission to resolution</h2>
+
+            <p>
+                A clear and structured process that makes complaint
+                handling easier for everyone.
+            </p>
+
+        </div>
+
+        <div class="landing-process">
+
+            <div class="landing-process-item">
+
+                <div class="process-number">01</div>
+
+                <div class="process-icon">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
+
+                <h5>Submit</h5>
+
+                <p>
+                    Submit your complaint with the relevant details
+                    and supporting documents.
+                </p>
+
+            </div>
+
+            <div class="landing-process-item">
+
+                <div class="process-number">02</div>
+
+                <div class="process-icon">
+                    <i class="bi bi-cpu"></i>
+                </div>
+
+                <h5>Analyze & Assign</h5>
+
+                <p>
+                    The system analyzes the complaint and assigns
+                    it to an appropriate available agent.
+                </p>
+
+            </div>
+
+            <div class="landing-process-item">
+
+                <div class="process-number">03</div>
+
+                <div class="process-icon">
+                    <i class="bi bi-tools"></i>
+                </div>
+
+                <h5>Resolve</h5>
+
+                <p>
+                    The assigned agent reviews the complaint
+                    and works toward resolving it.
+                </p>
+
+            </div>
+
+            <div class="landing-process-item">
+
+                <div class="process-number">04</div>
+
+                <div class="process-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <h5>Track</h5>
+
+                <p>
+                    Monitor progress and receive updates
+                    until the complaint is resolved.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+<!-- ABOUT SMARTRESOLVE AI -->
+<section class="landing-about" id="about">
+
+    <div class="landing-about-container">
+
+        <!-- About Content -->
+        <div class="landing-about-content">
+
+            <span class="landing-section-label">
+                ABOUT SMARTRESOLVE AI
+            </span>
+
+            <h2>
+                Making complaint management
+                <span>smarter and simpler.</span>
+            </h2>
+
+            <p>
+                SmartResolve AI is designed to transform the way organizations
+                handle complaints. By combining intelligent automation,
+                structured workflows and transparent tracking, it helps
+                organizations manage complaints more efficiently while
+                delivering a better experience to customers.
+            </p>
+
+            <p>
+                From submitting a complaint to its final resolution,
+                SmartResolve AI helps customers, agents and managers
+                stay connected throughout the entire process.
+            </p>
+
+            <a href="{% url 'accounts:customer_register' %}"
+               class="landing-about-link">
+                Explore SmartResolve AI
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <!-- Benefits -->
+        <div class="landing-benefits-grid">
+
+            <!-- Benefit 1 -->
+            <div class="landing-benefit-card">
+
+                <div class="landing-benefit-icon benefit-purple">
+                    <i class="bi bi-eye"></i>
+                </div>
+
+                <h4>Transparency</h4>
+
+                <p>
+                    Keep customers informed with clear complaint
+                    status updates and progress tracking.
+                </p>
+
+            </div>
+
+
+            <!-- Benefit 2 -->
+            <div class="landing-benefit-card">
+
+                <div class="landing-benefit-icon benefit-blue">
+                    <i class="bi bi-lightning-charge"></i>
+                </div>
+
+                <h4>Greater Efficiency</h4>
+
+                <p>
+                    Reduce manual effort through intelligent
+                    categorization and smart assignment.
+                </p>
+
+            </div>
+
+
+            <!-- Benefit 3 -->
+            <div class="landing-benefit-card">
+
+                <div class="landing-benefit-icon benefit-green">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+
+                <h4>Accountability</h4>
+
+                <p>
+                    Maintain structured complaint records,
+                    assignment history and progress updates.
+                </p>
+
+            </div>
+
+
+            <!-- Benefit 4 -->
+            <div class="landing-benefit-card">
+
+                <div class="landing-benefit-icon benefit-orange">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+
+                <h4>Better Insights</h4>
+
+                <p>
+                    Help managers monitor complaints, workloads
+                    and operational performance.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+    <!-- CTA -->
+    <section class="landing-cta">
+
+        <div>
+
+            <span class="landing-section-tag">GET STARTED</span>
+
+            <h2>Every complaint deserves attention.</h2>
+
+            <p>
+                Submit, track and manage complaints through a smarter
+                and more transparent complaint management experience.
+            </p>
+
+        </div>
+
+        <div class="landing-cta-actions">
+
+            <a href="{% url 'accounts:customer_register' %}" class="landing-btn-white">
+                Create Account
+                <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+
+            <a href="{% url 'accounts:login' %}" class="landing-btn-outline-white">
+                Login
+            </a>
+
+        </div>
+
+    </section>
+
+<!-- CONTACT SECTION -->
+<section class="landing-contact" id="contact">
+
+    <div class="landing-contact-container">
+
+        <!-- Contact Information -->
+        <div class="landing-contact-info">
+
+            <span class="landing-section-label">
+                CONTACT US
+            </span>
+
+            <h2>
+                We'd love to
+                <span>hear from you.</span>
+            </h2>
+
+            <p>
+                Have a question, suggestion or feedback?
+                Reach out to us using the form and our team
+                will get back to you.
+            </p>
+
+            <div class="landing-contact-feature">
+
+                <div class="landing-contact-feature-icon">
+                    <i class="bi bi-envelope"></i>
+                </div>
+
+                <div>
+                    <h5>Get in touch</h5>
+                    <p>
+                        Share your thoughts, questions or suggestions
+                        with our team.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="landing-contact-feature">
+
+                <div class="landing-contact-feature-icon">
+                    <i class="bi bi-chat-dots"></i>
+                </div>
+
+                <div>
+                    <h5>We're here to help</h5>
+                    <p>
+                        We value every message and continuously
+                        work to improve the experience.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Contact Form -->
+        <div class="landing-contact-form-card">
+
+            <h3>Send us a message</h3>
+
+            <p class="landing-contact-subtitle">
+                Fill in the form below.
+            </p>
+
+
+
+            <form method="POST" action="{% url 'home:landing' %}">
+                {% csrf_token %}
+
+                <input type="hidden" name="form_type" value="contact">
+
+                <div class="landing-contact-form-group">
+                    <label for="{{ contact_form.name.id_for_label }}">
+                        Your Name
+                    </label>
+
+                    {{ contact_form.name }}
+
+                    {% for error in contact_form.name.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+
+                <div class="landing-contact-form-group">
+                    <label for="{{ contact_form.email.id_for_label }}">
+                        Email Address
+                    </label>
+
+                    {{ contact_form.email }}
+
+                    {% for error in contact_form.email.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+
+                <div class="landing-contact-form-group">
+                    <label for="{{ contact_form.subject.id_for_label }}">
+                        Subject
+                    </label>
+
+                    {{ contact_form.subject }}
+
+                    {% for error in contact_form.subject.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+
+                <div class="landing-contact-form-group">
+                    <label for="{{ contact_form.message.id_for_label }}">
+                        Message
+                    </label>
+
+                    {{ contact_form.message }}
+
+                    {% for error in contact_form.message.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+
+                <button type="submit" class="landing-contact-submit">
+
+                    Send Message
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+    <!-- FOOTER -->
+
+<!-- FOOTER -->
+<footer class="landing-footer">
+
+    <div class="landing-footer-main">
+
+        <!-- BRAND -->
+        <div class="landing-footer-brand">
+
+            <a href="{% url 'home:landing' %}" class="landing-footer-logo">
+                <i class="bi bi-shield-check"></i>
+                SmartResolve AI
+            </a>
+
+            <p>
+                Intelligent complaint management for a better,
+                transparent and efficient customer experience.
+            </p>
+
+        </div>
+
+
+        <!-- QUICK LINKS -->
+        <div class="landing-footer-column">
+
+            <h5>Quick Links</h5>
+
+            <a href="{% url 'home:landing' %}">Home</a>
+            <a href="#about">About Us</a>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+
+        </div>
+
+
+        <!-- PLATFORM -->
+        <div class="landing-footer-column">
+
+            <h5>Platform</h5>
+
+            <a href="{% url 'accounts:login' %}">Login</a>
+            <a href="{% url 'accounts:customer_register' %}">Create Account</a>
+            <a href="#contact">Contact Us</a>
+
+        </div>
+
+
+        <!-- CONTACT -->
+        <div class="landing-footer-column landing-footer-contact">
+
+            <h5>Get in Touch</h5>
+
+            <p>
+                Have questions or suggestions?
+                We'd love to hear from you.
+            </p>
+
+            <a href="#contact" class="landing-footer-contact-link">
+                Send us a message
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER BOTTOM -->
+    <div class="landing-footer-bottom">
+
+        <p>
+            &copy; {% now "Y" %} SmartResolve AI.
+            All rights reserved.
+        </p>
+
+        <div class="landing-footer-social">
+
+            <a href="#home" aria-label="Home">
+                <i class="bi bi-house"></i>
+            </a>
+
+            <a href="#features" aria-label="Features">
+                <i class="bi bi-grid"></i>
+            </a>
+
+            <a href="#contact" aria-label="Contact">
+                <i class="bi bi-envelope"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+</footer>
+
+
+</div>
+
+
+
+{% endblock %}

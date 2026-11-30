@@ -1,0 +1,465 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Complaint Details | SmartResolve AI{% endblock %}
+{% block page_heading %}Complaint Details{% endblock %}
+
+{% block content %}
+
+
+
+<div class="cd-page container-fluid">
+
+    <!-- HERO HEADER -->
+    <div class="hero">
+        <div class="hero-content">
+            <div class="d-flex flex-wrap justify-content-between gap-3 align-items-start">
+                <div>
+                    <span class="hero-id">
+                        <i class="bi bi-ticket-detailed me-1"></i>
+                        {{ complaint.complaint_number }}
+                    </span>
+
+                    <h2 class="hero-title">{{ complaint.title }}</h2>
+
+                    <div class="hero-meta">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        Submitted {{ complaint.created_at|date:"d M Y, h:i A" }}
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge-status status-{{ complaint.status|lower }}">
+                        {{ complaint.get_status_display }}
+                    </span>
+
+                    <span class="badge-priority priority-{{ complaint.priority|lower }}">
+                        <i class="bi bi-flag me-1"></i>
+                        {{ complaint.get_priority_display }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <a href="{% url 'assignments:complaint_list' %}"
+                   class="btn btn-light">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Complaints
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMPLAINT INFORMATION -->
+    <div class="panel p-4 mb-4">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="section-icon">
+                <i class="bi bi-info-circle"></i>
+            </div>
+            <div>
+                <div class="section-title">Complaint Information</div>
+                <div class="section-subtitle">Overview of complaint details</div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-6 col-xl-4">
+                <div class="info-item">
+                    <div class="info-icon"><i class="bi bi-person"></i></div>
+                    <div class="info-label">Submitted By</div>
+                    <div class="info-value">
+                        {% if complaint.user %}
+                            {{ complaint.user.username }}
+                        {% else %}
+                            Deleted User
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="info-item">
+                    <div class="info-icon"><i class="bi bi-building"></i></div>
+                    <div class="info-label">Department</div>
+                    <div class="info-value">{{ complaint.department.name }}</div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="info-item">
+                    <div class="info-icon"><i class="bi bi-tags"></i></div>
+                    <div class="info-label">Category</div>
+                    <div class="info-value">{{ complaint.category.name }}</div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="info-item">
+                    <div class="info-icon"><i class="bi bi-flag"></i></div>
+                    <div class="info-label">Priority</div>
+                    <div class="info-value">
+                        <span class="badge-priority priority-{{ complaint.priority|lower }}">
+                            {{ complaint.get_priority_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="info-item">
+                    <div class="info-icon"><i class="bi bi-activity"></i></div>
+                    <div class="info-label">Current Status</div>
+                    <div class="info-value">
+                        <span class="badge-status status-{{ complaint.status|lower }}">
+                            {{ complaint.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="info-item">
+                    <div class="info-icon"><i class="bi bi-clock"></i></div>
+                    <div class="info-label">Created At</div>
+                    <div class="info-value">
+                        {{ complaint.created_at|date:"d M Y, h:i A" }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="info-item">
+                    <div class="info-icon"><i class="bi bi-chat-left-text"></i></div>
+                    <div class="info-label">Description</div>
+                    <div class="info-value fw-normal">
+                        {{ complaint.description|linebreaksbr }}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CURRENT ASSIGNMENT -->
+    <div class="panel p-4 mb-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="section-icon">
+                    <i class="bi bi-person-check"></i>
+                </div>
+                <div>
+                    <div class="section-title">Current Assignment</div>
+                    <div class="section-subtitle">Complaint ownership and allocation</div>
+                </div>
+            </div>
+
+            {% if current_assignment %}
+                <span class="badge bg-success rounded-pill px-3 py-2">
+                    <i class="bi bi-check-circle me-1"></i> Assigned
+                </span>
+            {% else %}
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                    <i class="bi bi-exclamation-circle me-1"></i> Unassigned
+                </span>
+            {% endif %}
+        </div>
+
+        {% if current_assignment %}
+            <div class="row g-3 mb-3">
+
+                <div class="col-md-4">
+                    <div class="info-item">
+                        <div class="info-label">Assigned Agent</div>
+                        <div class="info-value">
+                            <i class="bi bi-person-circle text-primary me-1"></i>
+                            {{ current_assignment.agent.username }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="info-item">
+                        <div class="info-label">Assignment Type</div>
+                        <div class="info-value">
+                            {{ current_assignment.get_assignment_type_display }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="info-item">
+                        <div class="info-label">Assigned At</div>
+                        <div class="info-value">
+                            {{ current_assignment.assigned_at|date:"d M Y, h:i A" }}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        {% else %}
+            <div class="alert alert-warning rounded-4">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                This complaint has not been assigned yet.
+            </div>
+        {% endif %}
+
+        {% if complaint.status != "RESOLVED" and complaint.status != "CLOSED" %}
+
+            <hr class="my-4">
+
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-person-plus text-primary me-2"></i>
+                {% if current_assignment %}Reassign Complaint{% else %}Assign Complaint{% endif %}
+            </h5>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Select Support Agent</label>
+
+                    <select name="agent_id" class="form-select" required>
+                        <option value="">Choose an available agent</option>
+
+                        {% for item in agent_options %}
+                            <option value="{{ item.profile.user.id }}"
+                                {% if not item.has_capacity %}disabled{% endif %}>
+
+                                {{ item.profile.user.username }}
+                                — Workload: {{ item.workload }}/{{ item.max_workload }}
+
+                                {% if not item.has_capacity %}
+                                    (Maximum Workload Reached)
+                                {% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <small class="text-muted">
+                        Agents at their maximum workload cannot be selected.
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Assignment Remarks</label>
+
+                    <textarea name="remarks"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Add optional remarks for this assignment..."></textarea>
+                </div>
+
+                <button type="submit"
+                        name="action"
+                        value="{% if current_assignment %}reassign{% else %}assign{% endif %}"
+                        class="btn btn-primary">
+
+                    <i class="bi bi-send me-1"></i>
+                    {% if current_assignment %}Reassign Complaint{% else %}Assign Complaint{% endif %}
+                </button>
+
+            </form>
+
+            {% if not agent_options %}
+                <div class="alert alert-warning mt-3 rounded-4">
+                    No available agents found in this department.
+                </div>
+            {% endif %}
+
+        {% endif %}
+
+    </div>
+
+    <!-- ASSIGNMENT HISTORY -->
+    <div class="panel p-4 mb-4">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="section-icon">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+                <div class="section-title">Assignment History</div>
+                <div class="section-subtitle">Track previous and current assignments</div>
+            </div>
+        </div>
+
+        <div class="timeline">
+
+            {% for assignment in assignment_history %}
+                <div class="timeline-item">
+
+                    <div class="timeline-dot {% if not assignment.is_current %}previous{% endif %}"></div>
+
+                    <div class="timeline-card">
+
+                        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                            <strong>
+                                <i class="bi bi-person-circle text-primary me-1"></i>
+                                {{ assignment.agent.username }}
+                            </strong>
+
+                            {% if assignment.is_current %}
+                                <span class="badge bg-success rounded-pill">Current Assignment</span>
+                            {% else %}
+                                <span class="badge bg-secondary rounded-pill">Previous Assignment</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="row g-2 small text-muted">
+                            <div class="col-md-4">
+                                <strong>Type:</strong>
+                                {{ assignment.get_assignment_type_display }}
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Assigned By:</strong>
+                                {% if assignment.assigned_by %}
+                                    {{ assignment.assigned_by.username }}
+                                {% else %}
+                                    System
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-4">
+                                <strong>Date:</strong>
+                                {{ assignment.assigned_at|date:"d M Y, h:i A" }}
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            {% empty %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-clock-history fs-2 d-block mb-2"></i>
+                    No assignment history available.
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <!-- STATUS HISTORY -->
+    <div class="panel p-4 mb-4">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="section-icon">
+                <i class="bi bi-arrow-repeat"></i>
+            </div>
+            <div>
+                <div class="section-title">Status History</div>
+                <div class="section-subtitle">Complaint progress and status changes</div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Previous Status</th>
+                        <th>New Status</th>
+                        <th>Changed By</th>
+                        <th>Remarks</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for history in status_history %}
+                        <tr>
+                            <td>{{ history.old_status|default:"—" }}</td>
+                            <td>
+                                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
+                                    {{ history.new_status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if history.changed_by %}
+                                    {{ history.changed_by.username }}
+                                {% else %}
+                                    System
+                                {% endif %}
+                            </td>
+                            <td>{{ history.remarks|default:"—" }}</td>
+                            <td class="text-nowrap">
+                                {{ history.created_at|date:"d M Y, h:i A" }}
+                            </td>
+                        </tr>
+
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                No status history available.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+    <!-- COMMENTS -->
+    <div class="panel p-4 mb-4">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="section-icon">
+                <i class="bi bi-chat-square-text"></i>
+            </div>
+            <div>
+                <div class="section-title">Complaint Comments</div>
+                <div class="section-subtitle">Public updates and internal communication</div>
+            </div>
+        </div>
+
+        {% for comment in comments %}
+
+            <div class="comment-card {% if comment.is_internal %}comment-internal{% else %}comment-public{% endif %}">
+
+                <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+
+                    <div>
+                        <strong>
+                            <i class="bi bi-person-circle me-1"></i>
+                            {{ comment.user.username }}
+                        </strong>
+
+                        <div class="small text-muted mt-1">
+                            {{ comment.created_at|date:"d M Y, h:i A" }}
+                        </div>
+                    </div>
+
+                    {% if comment.is_internal %}
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                            <i class="bi bi-lock me-1"></i> Internal Comment
+                        </span>
+                    {% else %}
+                        <span class="badge bg-info text-dark rounded-pill px-3 py-2">
+                            <i class="bi bi-globe me-1"></i> Public Comment
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <div class="text-dark">
+                    {{ comment.message|linebreaksbr }}
+                </div>
+
+            </div>
+
+        {% empty %}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-chat-square fs-2 d-block mb-2"></i>
+                No comments available.
+            </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,470 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Agent Performance | SmartResolve AI{% endblock %}
+{% block page_heading %}Agent Performance Analytics{% endblock %}
+
+{% block content %}
+
+
+
+<div class="performance-page container-fluid">
+
+    <!-- HERO -->
+    <div class="perf-hero">
+
+        <div class="perf-hero-content">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-4">
+
+                <div>
+
+                    <div class="perf-hero-icon">
+                        <i class="bi bi-bar-chart-line-fill"></i>
+                    </div>
+
+                    <h2>Agent Performance Analytics</h2>
+
+                    <p>
+                        Monitor support agent productivity,
+                        complaint resolution and performance trends.
+                    </p>
+
+                </div>
+
+                <div>
+                    <a href="{% url 'departments:agent_list' %}"
+                       class="btn btn-light">
+
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Back to Agents
+
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="perf-stat perf-stat-total">
+
+                <div class="perf-stat-top">
+                    <div class="perf-stat-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <i class="bi bi-arrow-up-right text-muted"></i>
+                </div>
+
+                <div class="perf-stat-label">Total Agents</div>
+                <div class="perf-stat-value">{{ total_agents }}</div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="perf-stat perf-stat-assigned">
+
+                <div class="perf-stat-top">
+                    <div class="perf-stat-icon">
+                        <i class="bi bi-clipboard-check"></i>
+                    </div>
+                    <i class="bi bi-activity text-muted"></i>
+                </div>
+
+                <div class="perf-stat-label">Total Assigned</div>
+                <div class="perf-stat-value">{{ total_assigned }}</div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="perf-stat perf-stat-resolved">
+
+                <div class="perf-stat-top">
+                    <div class="perf-stat-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <i class="bi bi-check2-all text-muted"></i>
+                </div>
+
+                <div class="perf-stat-label">Total Resolved</div>
+                <div class="perf-stat-value">{{ total_resolved }}</div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="perf-stat perf-stat-active">
+
+                <div class="perf-stat-top">
+                    <div class="perf-stat-icon">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                    <i class="bi bi-clock text-muted"></i>
+                </div>
+
+                <div class="perf-stat-label">Currently Active</div>
+                <div class="perf-stat-value">{{ total_active }}</div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MONTHLY CHART -->
+    <div class="perf-panel mb-4">
+
+        <div class="perf-panel-header">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="perf-heading-icon">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+
+                <div>
+                    <div class="perf-panel-title">
+                        Monthly Resolution Trends
+                    </div>
+
+                    <div class="perf-panel-subtitle">
+                        Track complaint resolutions over time
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="perf-chart-container">
+            <canvas id="monthlyPerformanceChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- PERFORMANCE TABLE -->
+    <div class="perf-panel overflow-hidden">
+
+        <div class="perf-panel-header">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="perf-heading-icon">
+                    <i class="bi bi-trophy"></i>
+                </div>
+
+                <div>
+                    <div class="perf-panel-title">
+                        Agent Performance Ranking
+                    </div>
+
+                    <div class="perf-panel-subtitle">
+                        Compare agent productivity and resolution efficiency
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table perf-table mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Agent</th>
+                        <th>Employee Code</th>
+                        <th>Department</th>
+                        <th>Total Assigned</th>
+                        <th>Resolved</th>
+                        <th>Active</th>
+                        <th>Resolution Rate</th>
+                        <th>Avg. Resolution Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in performance_data %}
+
+                        <tr>
+
+                            <!-- RANK -->
+                            <td>
+
+                                {% if item.rank == 1 %}
+                                    <span class="perf-medal perf-medal-first">
+                                        <i class="bi bi-trophy-fill"></i>
+                                    </span>
+
+                                {% elif item.rank == 2 %}
+                                    <span class="perf-medal perf-medal-second">
+                                        <i class="bi bi-award-fill"></i>
+                                    </span>
+
+                                {% elif item.rank == 3 %}
+                                    <span class="perf-medal perf-medal-third">
+                                        <i class="bi bi-award"></i>
+                                    </span>
+
+                                {% else %}
+                                    <span class="perf-medal">
+                                        {{ item.rank }}
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <!-- AGENT -->
+                            <td>
+
+                                <div class="d-flex align-items-center gap-3">
+
+                                    <div class="perf-avatar">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+
+                                    <div>
+                                        <div class="perf-agent-name">
+                                            {{ item.agent.username }}
+                                        </div>
+
+                                        <div class="perf-agent-meta">
+                                            Support Agent
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <!-- EMPLOYEE CODE -->
+                            <td>
+                                <span class="fw-semibold text-dark">
+                                    {{ item.employee_code }}
+                                </span>
+                            </td>
+
+                            <!-- DEPARTMENT -->
+                            <td>
+                                {{ item.department.name }}
+                            </td>
+
+                            <!-- ASSIGNED -->
+                            <td>
+                                <span class="fw-semibold text-dark">
+                                    {{ item.total_assigned }}
+                                </span>
+                            </td>
+
+                            <!-- RESOLVED -->
+                            <td>
+                                <span class="perf-badge perf-resolved-badge">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    {{ item.total_resolved }}
+                                </span>
+                            </td>
+
+                            <!-- ACTIVE -->
+                            <td>
+                                <span class="perf-badge perf-active-badge">
+                                    <i class="bi bi-clock me-1"></i>
+                                    {{ item.total_active }}
+                                </span>
+                            </td>
+
+                            <!-- RESOLUTION RATE -->
+                            <td>
+
+                                <div class="perf-rate">
+
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <small class="fw-semibold text-dark">
+                                            {{ item.resolution_rate }}%
+                                        </small>
+                                    </div>
+
+                                    <div class="perf-progress">
+
+                                        <div class="perf-progress-bar"
+                                             role="progressbar"
+                                             style="width: {{ item.resolution_rate }}%;"
+                                             aria-valuenow="{{ item.resolution_rate }}"
+                                             aria-valuemin="0"
+                                             aria-valuemax="100">
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <!-- AVG TIME -->
+                            <td>
+
+                                {% if item.total_resolved %}
+
+                                    <div class="fw-semibold text-dark">
+                                        {{ item.average_resolution_hours }}
+                                    </div>
+
+                                    <small class="text-muted">hours</small>
+
+                                {% else %}
+
+                                    <span class="text-muted">—</span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="9">
+
+                                <div class="text-center py-5">
+
+                                    <i class="bi bi-bar-chart fs-1 text-muted d-block mb-3"></i>
+
+                                    <h5 class="fw-bold">
+                                        No Performance Data
+                                    </h5>
+
+                                    <p class="text-muted mb-0">
+                                        Agent performance data will appear here.
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{{ monthly_labels|json_script:"monthly-labels" }}
+{{ monthly_data|json_script:"monthly-data" }}
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const labelsElement = document.getElementById("monthly-labels");
+    const dataElement = document.getElementById("monthly-data");
+    const canvas = document.getElementById("monthlyPerformanceChart");
+
+    if (!labelsElement || !dataElement || !canvas) {
+        return;
+    }
+
+    const labels = JSON.parse(labelsElement.textContent);
+    const data = JSON.parse(dataElement.textContent);
+
+    if (typeof Chart === "undefined") {
+        return;
+    }
+
+    new Chart(canvas, {
+
+        type: "line",
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: "Resolved Complaints",
+                data: data,
+                borderColor: "#6257ef",
+                backgroundColor: "rgba(98, 87, 239, 0.12)",
+                fill: true,
+                tension: 0.35,
+                borderWidth: 3,
+                pointRadius: 4,
+                pointHoverRadius: 7,
+                pointBackgroundColor: "#6257ef"
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+
+                legend: {
+                    display: true,
+                    position: "bottom",
+
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20
+                    }
+                },
+
+                tooltip: {
+                    backgroundColor: "#1e293b",
+                    padding: 12,
+                    cornerRadius: 10
+                }
+            },
+
+            scales: {
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    },
+
+                    grid: {
+                        color: "rgba(148,163,184,0.15)"
+                    }
+                }
+            }
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

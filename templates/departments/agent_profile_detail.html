@@ -1,0 +1,831 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Agent Profile | SmartResolve AI{% endblock %}
+{% block page_heading %}Agent Profile{% endblock %}
+
+{% block content %}
+
+
+
+<div class="agent-profile-page container-fluid">
+
+    <!-- HERO -->
+    <div class="ap-hero">
+
+        <div class="ap-hero-content">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-4">
+
+                <div class="d-flex align-items-center gap-4 flex-wrap">
+
+                    <div class="ap-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <div>
+
+                        <h2>{{ agent.username }}</h2>
+
+                        <div class="ap-hero-subtitle mb-2">
+                            <i class="bi bi-building me-1"></i>
+                            {{ department.name }}
+                            <span class="mx-2">|</span>
+                            <i class="bi bi-person-badge me-1"></i>
+                            {{ profile.employee_code }}
+                        </div>
+
+                        {% if profile.is_active %}
+                            <span class="ap-badge ap-active">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Active Agent
+                            </span>
+                        {% else %}
+                            <span class="ap-badge ap-inactive">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Inactive Agent
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <div>
+                    <a href="{% url 'departments:agent_list' %}"
+                       class="btn btn-light">
+
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Back to Agents
+
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        <div class="mb-4">
+
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-4"
+                     role="alert">
+
+                    {{ message }}
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+
+                </div>
+            {% endfor %}
+
+        </div>
+    {% endif %}
+
+    <!-- INFORMATION -->
+    <div class="ap-panel mb-4">
+
+        <div class="ap-panel-header">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="ap-heading-icon">
+                    <i class="bi bi-person-vcard"></i>
+                </div>
+
+                <div>
+                    <div class="ap-title">
+                        Personal & Employment Information
+                    </div>
+
+                    <div class="ap-subtitle">
+                        Agent account and employment details
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="p-4">
+
+            <div class="row g-3">
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="ap-info-item">
+                        <div class="ap-info-label">
+                            <i class="bi bi-person me-1"></i>
+                            Agent Name
+                        </div>
+
+                        <div class="ap-info-value">
+                            {{ agent.username }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="ap-info-item">
+                        <div class="ap-info-label">
+                            <i class="bi bi-envelope me-1"></i>
+                            Email Address
+                        </div>
+
+                        <div class="ap-info-value">
+                            {{ agent.email|default:"Not provided" }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="ap-info-item">
+                        <div class="ap-info-label">
+                            <i class="bi bi-person-badge me-1"></i>
+                            Employee Code
+                        </div>
+
+                        <div class="ap-info-value">
+                            {{ profile.employee_code }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="ap-info-item">
+                        <div class="ap-info-label">
+                            <i class="bi bi-building me-1"></i>
+                            Department
+                        </div>
+
+                        <div class="ap-info-value">
+                            {{ department.name }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="ap-info-item">
+                        <div class="ap-info-label">
+                            <i class="bi bi-activity me-1"></i>
+                            Availability
+                        </div>
+
+                        <div class="ap-info-value">
+
+                            {% if profile.availability == "AVAILABLE" %}
+                                <span class="ap-badge ap-available">
+                                    {{ profile.get_availability_display }}
+                                </span>
+                            {% elif profile.availability == "BUSY" %}
+                                <span class="ap-badge ap-busy">
+                                    {{ profile.get_availability_display }}
+                                </span>
+                            {% else %}
+                                <span class="ap-badge ap-offline">
+                                    {{ profile.get_availability_display }}
+                                </span>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="ap-info-item">
+                        <div class="ap-info-label">
+                            <i class="bi bi-speedometer2 me-1"></i>
+                            Maximum Workload
+                        </div>
+
+                        <div class="ap-info-value">
+                            {{ max_workload }} Complaints
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="ap-info-item">
+                        <div class="ap-info-label">
+                            <i class="bi bi-calendar me-1"></i>
+                            Joined On
+                        </div>
+
+                        <div class="ap-info-value">
+                            {{ profile.created_at|date:"d M Y" }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="ap-info-item">
+                        <div class="ap-info-label">
+                            <i class="bi bi-shield-check me-1"></i>
+                            Account Status
+                        </div>
+
+                        <div class="ap-info-value">
+
+                            {% if profile.is_active %}
+                                <span class="ap-badge ap-active">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="ap-badge ap-inactive">
+                                    Inactive
+                                </span>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PERFORMANCE STATS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="ap-stat ap-stat-assigned">
+
+                <div class="ap-stat-top">
+                    <div class="ap-stat-icon">
+                        <i class="bi bi-clipboard-check"></i>
+                    </div>
+                    <i class="bi bi-arrow-up-right text-muted"></i>
+                </div>
+
+                <div class="ap-stat-label">Total Assigned</div>
+                <div class="ap-stat-value">{{ total_assigned }}</div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="ap-stat ap-stat-resolved">
+
+                <div class="ap-stat-top">
+                    <div class="ap-stat-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <i class="bi bi-check2-all text-muted"></i>
+                </div>
+
+                <div class="ap-stat-label">Resolved</div>
+                <div class="ap-stat-value">{{ total_resolved }}</div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="ap-stat ap-stat-active">
+
+                <div class="ap-stat-top">
+                    <div class="ap-stat-icon">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                    <i class="bi bi-clock text-muted"></i>
+                </div>
+
+                <div class="ap-stat-label">Currently Active</div>
+                <div class="ap-stat-value">{{ total_active }}</div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="ap-stat ap-stat-rate">
+
+                <div class="ap-stat-top">
+                    <div class="ap-stat-icon">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <i class="bi bi-percent text-muted"></i>
+                </div>
+
+                <div class="ap-stat-label">Resolution Rate</div>
+                <div class="ap-stat-value">{{ resolution_rate }}%</div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- WORKLOAD -->
+    <div class="ap-panel mb-4">
+
+        <div class="ap-panel-header">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="ap-heading-icon">
+                    <i class="bi bi-speedometer2"></i>
+                </div>
+
+                <div>
+                    <div class="ap-title">Workload Utilization</div>
+                    <div class="ap-subtitle">
+                        Current capacity and assigned workload
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="ap-workload-panel">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+
+                <div>
+                    <div class="fw-semibold text-dark">
+                        Current Workload
+                    </div>
+
+                    <small class="text-muted">
+                        Active complaints assigned to this agent
+                    </small>
+                </div>
+
+                <div class="fw-bold fs-5 text-dark">
+                    {{ total_active }}/{{ max_workload }}
+                </div>
+
+            </div>
+
+            <div class="ap-progress">
+
+                <div class="ap-progress-bar"
+                     role="progressbar"
+                     style="width: {% if utilization > 100 %}100{% else %}{{ utilization }}{% endif %}%"
+                     aria-valuenow="{{ utilization }}"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                </div>
+
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+
+                <small class="text-muted">
+                    {{ utilization }}% workload utilization
+                </small>
+
+                {% if utilization >= 100 %}
+                    <small class="text-danger fw-semibold">
+                        Capacity reached
+                    </small>
+                {% elif utilization >= 80 %}
+                    <small class="text-warning fw-semibold">
+                        Near capacity
+                    </small>
+                {% else %}
+                    <small class="text-success fw-semibold">
+                        Capacity available
+                    </small>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- CURRENT ASSIGNMENTS -->
+    <div class="ap-panel mb-4">
+
+        <div class="ap-panel-header">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="ap-heading-icon">
+                    <i class="bi bi-folder2-open"></i>
+                </div>
+
+                <div>
+                    <div class="ap-title">
+                        Currently Assigned Complaints
+                    </div>
+
+                    <div class="ap-subtitle">
+                        Complaints currently assigned to this agent
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table ap-table mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Complaint Number</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assigned At</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for assignment in current_assignments %}
+
+                        <tr>
+
+                            <td>
+                                <span class="fw-semibold text-primary">
+                                    {{ assignment.complaint.complaint_number }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="fw-semibold text-dark">
+                                    {{ assignment.complaint.title }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ assignment.complaint.category.name }}
+                            </td>
+
+                            <td>
+
+                                {% with priority=assignment.complaint.priority|lower %}
+                                    {% if priority == "low" %}
+                                        <span class="ap-badge ap-badge-low">
+                                            {{ assignment.complaint.get_priority_display }}
+                                        </span>
+                                    {% elif priority == "medium" %}
+                                        <span class="ap-badge ap-badge-medium">
+                                            {{ assignment.complaint.get_priority_display }}
+                                        </span>
+                                    {% elif priority == "high" %}
+                                        <span class="ap-badge ap-badge-high">
+                                            {{ assignment.complaint.get_priority_display }}
+                                        </span>
+                                    {% else %}
+                                        <span class="ap-badge ap-badge-critical">
+                                            {{ assignment.complaint.get_priority_display }}
+                                        </span>
+                                    {% endif %}
+                                {% endwith %}
+
+                            </td>
+
+                            <td>
+
+                                {% with status=assignment.complaint.status|lower %}
+                                    {% if status == "submitted" %}
+                                        <span class="ap-badge ap-status-submitted">
+                                            {{ assignment.complaint.get_status_display }}
+                                        </span>
+                                    {% elif status == "under_review" %}
+                                        <span class="ap-badge ap-status-under-review">
+                                            {{ assignment.complaint.get_status_display }}
+                                        </span>
+                                    {% elif status == "assigned" %}
+                                        <span class="ap-badge ap-status-assigned">
+                                            {{ assignment.complaint.get_status_display }}
+                                        </span>
+                                    {% elif status == "in_progress" %}
+                                        <span class="ap-badge ap-status-in-progress">
+                                            {{ assignment.complaint.get_status_display }}
+                                        </span>
+                                    {% elif status == "waiting_for_user" %}
+                                        <span class="ap-badge ap-status-waiting">
+                                            {{ assignment.complaint.get_status_display }}
+                                        </span>
+                                    {% elif status == "resolved" %}
+                                        <span class="ap-badge ap-status-resolved">
+                                            {{ assignment.complaint.get_status_display }}
+                                        </span>
+                                    {% elif status == "closed" %}
+                                        <span class="ap-badge ap-status-closed">
+                                            {{ assignment.complaint.get_status_display }}
+                                        </span>
+                                    {% elif status == "reopened" %}
+                                        <span class="ap-badge ap-status-reopened">
+                                            {{ assignment.complaint.get_status_display }}
+                                        </span>
+                                    {% else %}
+                                        <span class="ap-badge ap-status-assigned">
+                                            {{ assignment.complaint.get_status_display }}
+                                        </span>
+                                    {% endif %}
+                                {% endwith %}
+
+                            </td>
+
+                            <td>
+                                <small class="text-muted">
+                                    {{ assignment.assigned_at|date:"d M Y, h:i A" }}
+                                </small>
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="6">
+
+                                <div class="ap-empty">
+
+                                    <div class="ap-empty-icon">
+                                        <i class="bi bi-folder2"></i>
+                                    </div>
+
+                                    <div class="ap-empty-title">
+                                        No Active Complaints
+                                    </div>
+
+                                    <div class="ap-empty-text">
+                                        No active complaints are currently assigned to this agent.
+                                    </div>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- RESOLVED COMPLAINTS -->
+    <div class="ap-panel mb-4">
+
+        <div class="ap-panel-header">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="ap-heading-icon">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+
+                <div>
+                    <div class="ap-title">
+                        Resolved Complaints
+                    </div>
+
+                    <div class="ap-subtitle">
+                        Complaints resolved by this agent
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table ap-table mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Complaint Number</th>
+                        <th>Title</th>
+                        <th>Department</th>
+                        <th>Current Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for complaint in resolved_complaints %}
+
+                        <tr>
+
+                            <td>
+                                <span class="fw-semibold text-primary">
+                                    {{ complaint.complaint_number }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="fw-semibold text-dark">
+                                    {{ complaint.title }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ complaint.department.name }}
+                            </td>
+
+                            <td>
+
+                                {% with status=complaint.status|lower %}
+                                    {% if status == "resolved" %}
+                                        <span class="ap-badge ap-status-resolved">
+                                            {{ complaint.get_status_display }}
+                                        </span>
+                                    {% elif status == "closed" %}
+                                        <span class="ap-badge ap-status-closed">
+                                            {{ complaint.get_status_display }}
+                                        </span>
+                                    {% else %}
+                                        <span class="ap-badge ap-status-assigned">
+                                            {{ complaint.get_status_display }}
+                                        </span>
+                                    {% endif %}
+                                {% endwith %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="4">
+
+                                <div class="ap-empty">
+
+                                    <div class="ap-empty-icon">
+                                        <i class="bi bi-check2-circle"></i>
+                                    </div>
+
+                                    <div class="ap-empty-title">
+                                        No Resolved Complaints
+                                    </div>
+
+                                    <div class="ap-empty-text">
+                                        Resolved complaints will appear here.
+                                    </div>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- ASSIGNMENT HISTORY -->
+    <div class="ap-panel">
+
+        <div class="ap-panel-header">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="ap-heading-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <div>
+                    <div class="ap-title">
+                        Assignment History
+                    </div>
+
+                    <div class="ap-subtitle">
+                        Complete record of complaint assignments and reassignments
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table ap-table mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Complaint Number</th>
+                        <th>Complaint Title</th>
+                        <th>Assignment Type</th>
+                        <th>Assigned By</th>
+                        <th>Assigned At</th>
+                        <th>Assignment Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for assignment in assignment_history %}
+
+                        <tr>
+
+                            <td>
+                                <span class="fw-semibold text-primary">
+                                    {{ assignment.complaint.complaint_number }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="fw-semibold text-dark">
+                                    {{ assignment.complaint.title }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="ap-badge ap-status-assigned">
+                                    {{ assignment.get_assignment_type_display }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                {% if assignment.assigned_by %}
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-person-circle text-muted"></i>
+                                        {{ assignment.assigned_by.username }}
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">
+                                        <i class="bi bi-gear me-1"></i>
+                                        System
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                <small class="text-muted">
+                                    {{ assignment.assigned_at|date:"d M Y, h:i A" }}
+                                </small>
+                            </td>
+
+                            <td>
+
+                                {% if assignment.is_current %}
+                                    <span class="ap-badge ap-history-current">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Current
+                                    </span>
+                                {% else %}
+                                    <span class="ap-badge ap-history-previous">
+                                        <i class="bi bi-clock-history me-1"></i>
+                                        Previous
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="6">
+
+                                <div class="ap-empty">
+
+                                    <div class="ap-empty-icon">
+                                        <i class="bi bi-clock-history"></i>
+                                    </div>
+
+                                    <div class="ap-empty-title">
+                                        No Assignment History
+                                    </div>
+
+                                    <div class="ap-empty-text">
+                                        Assignment records will appear here.
+                                    </div>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

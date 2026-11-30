@@ -1,0 +1,550 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Dashboard | SmartResolve AI{% endblock %}
+{% block page_heading %}Customer Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+    .customer-dashboard {
+        padding: 10px 6px;
+    }
+
+    .customer-welcome {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed, #9333ea);
+        border-radius: 22px;
+        padding: 32px;
+        color: white;
+        margin-bottom: 28px;
+        box-shadow: 0 12px 35px rgba(79, 70, 229, 0.18);
+    }
+
+    .customer-welcome h2 {
+        font-weight: 700;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .customer-welcome p {
+        color: rgba(255,255,255,0.85);
+        margin-bottom: 20px;
+    }
+
+    .welcome-decoration {
+        position: absolute;
+        right: -35px;
+        top: -45px;
+        width: 220px;
+        height: 220px;
+        background: rgba(255,255,255,0.10);
+        border-radius: 50%;
+    }
+
+    .welcome-decoration-two {
+        position: absolute;
+        right: 100px;
+        bottom: -100px;
+        width: 170px;
+        height: 170px;
+        background: rgba(255,255,255,0.07);
+        border-radius: 50%;
+    }
+
+    .welcome-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .welcome-button {
+        background: white;
+        color: #4f46e5;
+        border: none;
+        border-radius: 12px;
+        padding: 11px 20px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: 0.25s;
+    }
+
+    .welcome-button:hover {
+        background: #f3f4f6;
+        color: #4338ca;
+        transform: translateY(-2px);
+    }
+
+    .customer-stat-card {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 20px;
+        padding: 24px;
+        height: 100%;
+        transition: 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .customer-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .customer-stat-card h6 {
+        color: #64748b;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .customer-stat-card h2 {
+        font-size: 34px;
+        font-weight: 750;
+        color: #111827;
+        margin-bottom: 8px;
+    }
+
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+        font-size: 24px;
+        margin-bottom: 18px;
+    }
+
+    .stat-total .stat-icon {
+        background: #eef2ff;
+    }
+
+    .stat-pending .stat-icon {
+        background: #fff7ed;
+    }
+
+    .stat-resolved .stat-icon {
+        background: #ecfdf5;
+    }
+
+    .stat-closed .stat-icon {
+        background: #f1f5f9;
+    }
+
+    .stat-total {
+        border-top: 4px solid #6366f1;
+    }
+
+    .stat-pending {
+        border-top: 4px solid #f59e0b;
+    }
+
+    .stat-resolved {
+        border-top: 4px solid #10b981;
+    }
+
+    .stat-closed {
+        border-top: 4px solid #64748b;
+    }
+
+    .stat-description {
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    .customer-table-panel {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 22px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.02);
+    }
+
+    .customer-table-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .customer-table-subtitle {
+        color: #94a3b8;
+        font-size: 14px;
+    }
+
+    .customer-table {
+        margin-top: 20px;
+        margin-bottom: 0;
+    }
+
+    .customer-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 16px;
+        border-bottom: 1px solid #e5e7eb;
+        white-space: nowrap;
+    }
+
+    .customer-table tbody td {
+        padding: 17px 16px;
+        vertical-align: middle;
+        color: #334155;
+        font-size: 14px;
+    }
+
+    .customer-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .complaint-number {
+        font-weight: 600;
+        color: #4f46e5;
+        font-size: 13px;
+    }
+
+    .complaint-title {
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .customer-status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-submitted {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .status-under_review {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-assigned {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-in_progress {
+        background: #ede9fe;
+        color: #6d28d9;
+    }
+
+    .status-waiting_for_user {
+        background: #ffedd5;
+        color: #c2410c;
+    }
+
+    .status-resolved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-closed {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .status-reopened {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .priority-high {
+        color: #dc2626;
+        font-weight: 700;
+    }
+
+    .priority-medium {
+        color: #d97706;
+        font-weight: 700;
+    }
+
+    .priority-low {
+        color: #16a34a;
+        font-weight: 700;
+    }
+
+    .priority-critical {
+        color: #991b1b;
+        font-weight: 800;
+    }
+
+    .view-all-btn {
+        border: 1px solid #e0e7ff;
+        background: #eef2ff;
+        color: #4f46e5;
+        border-radius: 12px;
+        padding: 10px 16px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .view-all-btn:hover {
+        background: #4f46e5;
+        color: white;
+    }
+
+    .empty-complaints {
+        text-align: center;
+        padding: 50px 20px;
+    }
+
+    .empty-complaints-icon {
+        font-size: 50px;
+        margin-bottom: 15px;
+    }
+
+    @media (max-width: 768px) {
+        .customer-welcome {
+            padding: 25px;
+        }
+
+        .customer-welcome h2 {
+            font-size: 23px;
+        }
+
+        .customer-table-panel {
+            padding: 18px;
+        }
+
+        .customer-stat-card {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="container-fluid customer-dashboard">
+
+    <!-- Welcome Banner -->
+    <div class="customer-welcome">
+
+        <div class="welcome-decoration"></div>
+        <div class="welcome-decoration-two"></div>
+
+        <div class="welcome-content">
+
+            <h2>
+                Hello, {{ request.user.first_name|default:request.user.username }} 👋
+            </h2>
+
+            <p>
+                Welcome to SmartResolve AI. Manage your complaints
+                and stay updated on their progress.
+            </p>
+
+            <a href="{% url 'accounts:customer_submit_complaint' %}"
+               class="welcome-button">
+                ＋ Submit New Complaint
+            </a>
+
+        </div>
+    </div>
+
+
+    <!-- Statistics -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="customer-stat-card stat-total">
+
+                <div class="stat-icon">📋</div>
+
+                <h6>Total Complaints</h6>
+
+                <h2>{{ total_complaints }}</h2>
+
+                <div class="stat-description">
+                    All complaints submitted
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+            <div class="customer-stat-card stat-pending">
+
+                <div class="stat-icon">⏳</div>
+
+                <h6>Pending Complaints</h6>
+
+                <h2>{{ pending_complaints }}</h2>
+
+                <div class="stat-description">
+                    Awaiting resolution
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+            <div class="customer-stat-card stat-resolved">
+
+                <div class="stat-icon">✅</div>
+
+                <h6>Resolved Complaints</h6>
+
+                <h2>{{ resolved_complaints }}</h2>
+
+                <div class="stat-description">
+                    Successfully resolved
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+            <div class="customer-stat-card stat-closed">
+
+                <div class="stat-icon">📦</div>
+
+                <h6>Closed Complaints</h6>
+
+                <h2>{{ closed_complaints }}</h2>
+
+                <div class="stat-description">
+                    Completed requests
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Recent Complaints -->
+    <div class="customer-table-panel">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <h5 class="customer-table-title mb-1">
+                    Recent Complaints
+                </h5>
+
+                <p class="customer-table-subtitle mb-0">
+                    Keep track of your latest support requests
+                </p>
+            </div>
+
+            <a href="{% url 'accounts:customer_complaints' %}"
+               class="view-all-btn">
+                View All Complaints →
+            </a>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table customer-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Complaint</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for complaint in recent_complaints %}
+
+                    <tr>
+
+                        <td>
+                            <span class="complaint-number">
+                                {{ complaint.complaint_number }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="complaint-title">
+                                {{ complaint.title }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ complaint.category.name }}
+                        </td>
+
+                        <td>
+                            <span class="priority-{{ complaint.priority|lower }}">
+                                {{ complaint.get_priority_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="customer-status status-{{ complaint.status|lower }}">
+                                {{ complaint.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td class="text-nowrap">
+                            {{ complaint.created_at|date:"d M Y, h:i A" }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6">
+
+                            <div class="empty-complaints">
+
+                                <div class="empty-complaints-icon">
+                                    📭
+                                </div>
+
+                                <h5 class="text-dark">
+                                    No Complaints Yet
+                                </h5>
+
+                                <p class="text-muted">
+                                    You haven't submitted any complaints.
+                                    Submit your first complaint and we'll help you.
+                                </p>
+
+                                <a href="{% url 'accounts:customer_submit_complaint' %}"
+                                   class="btn btn-primary mt-2">
+                                    Submit Complaint
+                                </a>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

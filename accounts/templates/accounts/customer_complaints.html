@@ -1,0 +1,566 @@
+{% extends 'base.html' %}
+
+{% block title %}My Complaints | SmartResolve AI{% endblock %}
+{% block page_heading %}My Complaints{% endblock %}
+
+{% block content %}
+
+<style>
+    .my-complaints-page {
+        padding: 10px 6px 30px;
+    }
+
+    .complaints-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 30px;
+        border-radius: 22px;
+        color: white;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed, #9333ea);
+        margin-bottom: 25px;
+        box-shadow: 0 12px 35px rgba(79, 70, 229, 0.15);
+    }
+
+    .complaints-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .complaints-hero h3 {
+        font-size: 26px;
+        font-weight: 750;
+        margin-bottom: 10px;
+    }
+
+    .complaints-hero p {
+        color: rgba(255,255,255,0.85);
+        margin-bottom: 0;
+    }
+
+    .complaints-hero-decoration {
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        top: -60px;
+        right: -35px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+
+    .complaints-hero-decoration-two {
+        position: absolute;
+        width: 130px;
+        height: 130px;
+        bottom: -75px;
+        right: 120px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 50%;
+    }
+
+    .complaints-filter-card,
+    .complaints-table-card {
+        background: #ffffff;
+        border: 1px solid #edf0f5;
+        border-radius: 22px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.02);
+    }
+
+    .complaints-filter-card {
+        margin-bottom: 25px;
+    }
+
+    .filter-heading {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 6px;
+    }
+
+    .filter-subheading {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+
+    .complaints-filter-card label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .complaints-filter-card input,
+    .complaints-filter-card select {
+        border: 1px solid #dfe5ee;
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 12px 14px;
+    }
+
+    .complaints-filter-card input:focus,
+    .complaints-filter-card select:focus {
+        border-color: #6366f1;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+    }
+
+    .filter-btn {
+        border: none;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: white;
+        font-weight: 600;
+        border-radius: 12px;
+        padding: 12px 18px;
+        transition: 0.25s;
+    }
+
+    .filter-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(79, 70, 229, 0.2);
+        color: white;
+    }
+
+    .reset-filter-btn {
+        display: inline-block;
+        text-decoration: none;
+        color: #64748b;
+        font-weight: 600;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        transition: 0.2s;
+    }
+
+    .reset-filter-btn:hover {
+        background: #f8fafc;
+        color: #334155;
+    }
+
+    .complaints-table-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .complaints-table-subtitle {
+        font-size: 13px;
+        color: #94a3b8;
+    }
+
+    .complaints-table {
+        margin-top: 20px;
+        margin-bottom: 0;
+    }
+
+    .complaints-table thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 16px;
+        border-bottom: 1px solid #e5e7eb;
+        white-space: nowrap;
+    }
+
+    .complaints-table tbody td {
+        padding: 17px 16px;
+        vertical-align: middle;
+        color: #334155;
+        font-size: 14px;
+    }
+
+    .complaints-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .complaint-id-link {
+        color: #4f46e5;
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .complaint-id-link:hover {
+        color: #4338ca;
+        text-decoration: underline;
+    }
+
+    .complaint-row-title {
+        color: #1e293b;
+        font-weight: 600;
+    }
+
+    .complaint-status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-submitted {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .status-under_review {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-assigned {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-in_progress {
+        background: #ede9fe;
+        color: #6d28d9;
+    }
+
+    .status-waiting_for_user {
+        background: #ffedd5;
+        color: #c2410c;
+    }
+
+    .status-resolved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-closed {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .status-reopened {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .priority-low {
+        color: #16a34a;
+        font-weight: 700;
+    }
+
+    .priority-medium {
+        color: #d97706;
+        font-weight: 700;
+    }
+
+    .priority-high {
+        color: #dc2626;
+        font-weight: 700;
+    }
+
+    .priority-critical {
+        color: #991b1b;
+        font-weight: 800;
+    }
+
+    .agent-name {
+        color: #475569;
+        font-weight: 500;
+    }
+
+    .not-assigned {
+        color: #94a3b8;
+        font-style: italic;
+    }
+
+    .empty-complaints {
+        text-align: center;
+        padding: 55px 20px;
+    }
+
+    .empty-complaints-icon {
+        font-size: 50px;
+        margin-bottom: 15px;
+    }
+
+    .empty-complaints h5 {
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .empty-complaints p {
+        color: #94a3b8;
+    }
+
+    @media(max-width: 768px) {
+        .complaints-hero {
+            padding: 25px;
+        }
+
+        .complaints-hero h3 {
+            font-size: 22px;
+        }
+
+        .complaints-filter-card,
+        .complaints-table-card {
+            padding: 18px;
+        }
+    }
+</style>
+
+
+<div class="container-fluid my-complaints-page">
+
+    <!-- Header -->
+    <div class="complaints-hero">
+
+        <div class="complaints-hero-decoration"></div>
+        <div class="complaints-hero-decoration-two"></div>
+
+        <div class="complaints-hero-content">
+
+            <h3>My Complaints 📋</h3>
+
+            <p>
+                Monitor your requests, track progress and stay updated
+                on every resolution.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Filters -->
+    <div class="complaints-filter-card">
+
+        <div class="filter-heading">
+            Find Your Complaints
+        </div>
+
+        <div class="filter-subheading">
+            Search by complaint number or title, or filter by status.
+        </div>
+
+
+        <form method="GET" class="row g-3 align-items-end">
+
+            <div class="col-lg-5 col-md-6">
+
+                <label for="complaint-search">
+                    Search
+                </label>
+
+                <input
+                    type="text"
+                    id="complaint-search"
+                    name="q"
+                    class="form-control"
+                    placeholder="Complaint number or title"
+                    value="{{ search_query }}"
+                >
+
+            </div>
+
+
+            <div class="col-lg-5 col-md-6">
+
+                <label for="complaint-status-filter">
+                    Status
+                </label>
+
+                <select
+                    id="complaint-status-filter"
+                    name="status"
+                    class="form-select"
+                >
+
+                    <option value="">All Statuses</option>
+
+                    {% for value, label in status_choices %}
+
+                        <option value="{{ value }}"
+                            {% if selected_status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="col-lg-2 col-md-12">
+
+                <button type="submit" class="filter-btn w-100">
+                    <span>⌕</span> Filter
+                </button>
+
+            </div>
+
+            {% if search_query or selected_status %}
+
+                <div class="col-12">
+                    <a href="{% url 'accounts:customer_complaints' %}"
+                       class="reset-filter-btn">
+                        ✕ Clear Filters
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </form>
+
+    </div>
+
+
+    <!-- Complaint Table -->
+    <div class="complaints-table-card">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+            <div>
+
+                <h5 class="complaints-table-title mb-1">
+                    Complaint Records
+                </h5>
+
+                <p class="complaints-table-subtitle mb-0">
+                    Your submitted support requests
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table complaints-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assigned Agent</th>
+                        <th>Submitted</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for complaint in complaints %}
+
+                    <tr>
+
+                        <td>
+
+                            <a href="{% url 'accounts:customer_complaint_detail' complaint.id %}"
+                               class="complaint-id-link">
+                                {{ complaint.complaint_number }}
+                            </a>
+
+                        </td>
+
+
+                        <td>
+                            <span class="complaint-row-title">
+                                {{ complaint.title }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            {{ complaint.category.name }}
+                        </td>
+
+
+                        <td>
+                            <span class="priority-{{ complaint.priority|lower }}">
+                                {{ complaint.get_priority_display }}
+                            </span>
+                        </td>
+
+
+                        <td>
+
+                            <span class="complaint-status status-{{ complaint.status|lower }}">
+                                {{ complaint.get_status_display }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            {% if complaint.current_assignment %}
+
+                                <span class="agent-name">
+                                    {{ complaint.current_assignment.agent.get_full_name|default:complaint.current_assignment.agent.username }}
+                                </span>
+
+                            {% else %}
+
+                                <span class="not-assigned">
+                                    Not Assigned
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td class="text-nowrap">
+                            {{ complaint.created_at|date:"d M Y" }}
+                        </td>
+
+                    </tr>
+
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7">
+
+                            <div class="empty-complaints">
+
+                                <div class="empty-complaints-icon">
+                                    🔍
+                                </div>
+
+                                <h5>No Complaints Found</h5>
+
+                                <p>
+                                    No complaints match your current search or filter.
+                                </p>
+
+                                <a href="{% url 'accounts:customer_dashboard' %}"
+                                   class="btn btn-outline-primary mt-2">
+                                    Back to Dashboard
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
