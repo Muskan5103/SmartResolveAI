@@ -96,38 +96,70 @@
 
             {% elif request.user.role == "ADMIN" or request.user.is_superuser %}
 
-                <a href="{% url 'assignments:manager_dashboard' %}"
-                   class="sidebar-link {% if request.resolver_match.url_name == 'manager_dashboard' %}active{% endif %}">
-                    <i class="bi bi-speedometer2"></i> Dashboard
-                </a>
+    <a href="{% url 'accounts:admin_dashboard' %}"
+       class="sidebar-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+        <i class="bi bi-speedometer2"></i> Admin Dashboard
+    </a>
 
-                <a href="{% url 'assignments:complaint_list' %}"
-                   class="sidebar-link {% if request.resolver_match.url_name == 'complaint_list' %}active{% endif %}">
-                    <i class="bi bi-clipboard-check"></i> Complaints
-                </a>
+   <a href="{% url 'accounts:admin_user_list' %}"
+   class="sidebar-link {% if request.resolver_match.url_name == 'admin_user_list' %}active{% endif %}">
+    <i class="bi bi-people"></i> User Management
+</a>
+<a href="{% url 'accounts:admin_department_list' %}"
+   class="sidebar-link {% if request.resolver_match.url_name == 'admin_department_list' %}active{% endif %}">
+    <i class="bi bi-building"></i> Department Management
+</a>
+<a href="{% url 'accounts:admin_category_list' %}"
+   class="sidebar-link {% if request.resolver_match.url_name == 'admin_category_list' %}active{% endif %}">
+    <i class="bi bi-tags"></i> Category Management
+</a>
+<a href="{% url 'accounts:admin_agent_list' %}"
+class="sidebar-link {% if request.resolver_match.url_name == 'admin_agent_list' %}active{% endif %}">
+    <i class="bi bi-person-badge"></i>
+    <span>Agent Management</span>
+</a>
+<a href="{% url 'accounts:admin_manager_list' %}"
+   class="sidebar-link {% if request.resolver_match.url_name == 'admin_manager_list' %}active{% endif %}">
+    <i class="bi bi-person-gear"></i>
+    <span>Manager Management</span>
+</a>
+<a href="{% url 'accounts:admin_complaint_list' %}"
+   class="sidebar-link {% if request.resolver_match.url_name == 'admin_complaint_list' %}active{% endif %}">
+    <i class="bi bi-ticket-detailed"></i>
+    <span>Complaint Management</span>
+</a>
+<a href="{% url 'analytics:admin_analytics' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_analytics' %}active{% endif %}">
+    <i class="bi bi-bar-chart-line"></i>
+    <span>Analytics & Reports</span>
+</a>
+<a href="{% url 'notifications:admin_announcement_list' %}"
+        class="sidebar-link {% if request.resolver_match.url_name == 'admin_complaint_list' %}active{% endif %}">
+        <i class="bi bi-megaphone"></i>
+        <span>Announcement Management</span>
+    </a>
 
-                <a href="/admin/" class="sidebar-link">
-                    <i class="bi bi-gear"></i> Administration
-                </a>
+    <a href="{% url 'feedback:admin_contact_list' %}"
+       class="sidebar-link {% if request.resolver_match.url_name == 'admin_complaint_list' %}active{% endif %}">
+        <i class="bi bi-envelope"></i>
+        <span>Contact Messages</span>
+    </a>
+    <a href="{% url 'audit:admin_audit_list' %}"
+   class="sidebar-link {% if request.resolver_match.url_name == 'admin_audit_list' %}active{% endif %}">
+    <i class="bi bi-shield-check"></i>
+    <span>Audit Logs</span>
+</a>
 
-                <a href="{% url 'departments:agent_list' %}"
-                   class="sidebar-link {% if request.resolver_match.url_name == 'agent_list' %}active{% endif %}">
-                    <i class="bi bi-people"></i> Agent Management
-                </a>
+    <a href="{% url 'notifications:list' %}"
+       class="sidebar-link {% if request.resolver_match.namespace == 'notifications' %}active{% endif %}">
+        <i class="bi bi-bell"></i> Notifications
 
-                <a href="{% url 'notifications:list' %}"
-                   class="sidebar-link {% if request.resolver_match.url_name == 'list' and request.resolver_match.namespace == 'notifications' %}active{% endif %}">
-                    <i class="bi bi-bell"></i> Notifications
-
-                    {% if unread_notifications_count > 0 %}
-                        <span class="badge bg-danger ms-2">
-                            {{ unread_notifications_count }}
-                        </span>
-                    {% endif %}
-                </a>
-
-            {% endif %}
-
+        {% if unread_notifications_count > 0 %}
+            <span class="badge bg-danger ms-2">
+                {{ unread_notifications_count }}
+            </span>
+        {% endif %}
+    </a>
+{% endif %}
         </nav>
 
         <div class="sidebar-footer">
@@ -221,6 +253,13 @@
 
 {% block extra_js %}
 {% endblock %}
+{% if user.is_authenticated %}
+    {% include "chatbot/chat_widget.html" %}
 
+    <link rel="stylesheet"
+          href="{% static 'chatbot/css/chat_widget.css' %}">
+
+    <script src="{% static 'chatbot/js/chat_widget.js' %}"></script>
+{% endif %}
 </body>
 </html>

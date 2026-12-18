@@ -10,7 +10,8 @@ from complaints.models import Complaint, StatusHistory
 from departments.models import AgentProfile
 from assignments.models import Assignment
 from assignments.permissions import can_manage_complaint
-
+from audit.models import AuditLog
+from audit.services import log_activity
 ACTIVE_STATUSES = [
     Complaint.Status.ASSIGNED,
     Complaint.Status.IN_PROGRESS,
@@ -103,6 +104,18 @@ def auto_assign_complaint(complaint, assigned_by=None):
     # Update complaint status
     complaint.status = Complaint.Status.ASSIGNED
     complaint.save(update_fields=['status', 'updated_at'])
+
+    log_activity(
+        user=assigned_by,
+        action=AuditLog.Action.ASSIGN,
+        module="Assignment Management",
+        description=(
+            f"Complaint '{complaint.complaint_number}' "
+            f"automatically assigned to agent "
+            f"'{selected_profile.user.username}'."
+        ),
+        object_id=complaint.pk
+    )
 
     return assignment
 
@@ -230,6 +243,20 @@ def manual_assign_complaint(
         changed_by=assigned_by,
         remarks=remarks or "Complaint manually assigned.",
     )
+
+    log_activity(
+        user=assigned_by,
+        action=AuditLog.Action.ASSIGN,
+        module="Assignment Management",
+        description=(
+            f"Complaint '{complaint.complaint_number}' "
+            f"manually assigned to agent "
+            f"'{profile.user.username}' "
+            f"by '{assigned_by.username}'."
+        ),
+        object_id=complaint.pk
+    )
+
 
     return assignment
 
@@ -375,6 +402,21 @@ def reassign_complaint(
         new_status=Complaint.Status.ASSIGNED,
         changed_by=assigned_by,
         remarks=remarks or "Complaint manually reassigned.",
+    )
+
+
+    log_activity(
+        user=assigned_by,
+        action=AuditLog.Action.REASSIGN,
+        module="Assignment Management",
+        description=(
+            f"Complaint '{complaint.complaint_number}' "
+            f"reassigned from agent "
+            f"'{current_assignment.agent.username}' "
+            f"to '{profile.user.username}' "
+            f"by '{assigned_by.username}'."
+        ),
+        object_id=complaint.pk
     )
 
     return new_assignment

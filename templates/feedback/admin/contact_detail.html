@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Message Details | SmartResolve AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold">Contact Message Details</h2>
+            <p class="text-muted">View and respond to the submitted message.</p>
+        </div>
+
+        <a href="{% url 'feedback:admin_contact_list' %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Messages
+        </a>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Message Details -->
+        <div class="col-lg-7">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">{{ contact_message.subject }}</h5>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="mb-3">
+                        <label class="text-muted small">Sender Name</label>
+                        <h6>{{ contact_message.name }}</h6>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-muted small">Email Address</label>
+                        <h6>
+                            <a href="mailto:{{ contact_message.email }}">
+                                {{ contact_message.email }}
+                            </a>
+                        </h6>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-muted small">Received On</label>
+                        <h6>
+                            {{ contact_message.created_at|date:"d M Y, h:i A" }}
+                        </h6>
+                    </div>
+
+                    <hr>
+
+                    <h6 class="fw-bold mb-3">Message</h6>
+
+                    <div class="p-3 bg-light rounded"
+                         style="white-space: pre-wrap;">{{ contact_message.message }}</div>
+
+                </div>
+            </div>
+
+            <!-- Reply Form -->
+            <div class="card shadow-sm border-0 mt-4">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-reply"></i> Reply to Sender
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <p class="text-muted small">
+                        Your reply will be sent to
+                        <strong>{{ contact_message.email }}</strong>.
+                    </p>
+
+                    <form method="POST"
+                          action="{% url 'feedback:admin_contact_reply' contact_message.id %}">
+
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Your Reply
+                            </label>
+
+                            <textarea
+                                name="reply"
+                                class="form-control"
+                                rows="6"
+                                maxlength="10000"
+                                placeholder="Write your response here..."
+                                required
+                            ></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Send Reply
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Actions -->
+        <div class="col-lg-5">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">Message Actions</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <p>
+                        Current Status:
+
+                        {% if contact_message.is_read %}
+                            <span class="badge bg-success">Read</span>
+                        {% else %}
+                            <span class="badge bg-danger">Unread</span>
+                        {% endif %}
+                    </p>
+
+                    <form method="POST"
+                          action="{% url 'feedback:admin_contact_toggle_read' contact_message.id %}"
+                          class="mb-3">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="btn btn-outline-warning w-100">
+                            {% if contact_message.is_read %}
+                                Mark as Unread
+                            {% else %}
+                                Mark as Read
+                            {% endif %}
+                        </button>
+
+                    </form>
+
+                    <form method="POST"
+                          action="{% url 'feedback:admin_contact_delete' contact_message.id %}"
+                          onsubmit="return confirm('Are you sure you want to delete this message?')">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="btn btn-outline-danger w-100">
+                            <i class="bi bi-trash"></i> Delete Message
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

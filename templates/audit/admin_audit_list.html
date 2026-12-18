@@ -1,0 +1,266 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Audit Logs | SmartResolve AI
+{% endblock %}
+
+{% block page_heading %}
+Audit Log Management
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Audit Log Management</h2>
+        <p class="text-muted">
+            Monitor user activities and system changes.
+        </p>
+    </div>
+
+<div class="d-flex gap-2 flex-wrap mb-3">
+
+    <a href="{% url 'audit:export_audit_csv' %}?{{ request.GET.urlencode }}"
+       class="btn btn-outline-success">
+        <i class="bi bi-filetype-csv me-1"></i>
+        Export CSV
+    </a>
+
+    <a href="{% url 'audit:export_audit_excel' %}?{{ request.GET.urlencode }}"
+       class="btn btn-success">
+        <i class="bi bi-file-earmark-excel me-1"></i>
+        Export Excel
+    </a>
+
+</div>
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Activities</p>
+                    <h3 class="fw-bold">{{ total_logs }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Login Activities</p>
+                    <h3 class="fw-bold text-primary">
+                        {{ login_logs }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Status Changes</p>
+                    <h3 class="fw-bold text-success">
+                        {{ status_logs }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Filters -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <form method="GET" class="row g-3">
+
+                <div class="col-md-4">
+                    <label class="form-label">Search</label>
+                    <input type="text"
+                           name="q"
+                           class="form-control"
+                           placeholder="Username, description, IP..."
+                           value="{{ search }}">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Action</label>
+                    <select name="action" class="form-select">
+                        <option value="">All Actions</option>
+
+                        {% for value, label in action_choices %}
+                        <option value="{{ value }}"
+                            {% if selected_action == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Module</label>
+                    <select name="module" class="form-select">
+                        <option value="">All Modules</option>
+
+                        {% for item in modules %}
+                        <option value="{{ item }}"
+                            {% if selected_module == item %}selected{% endif %}>
+                            {{ item }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">From Date</label>
+                    <input type="date"
+                           name="start_date"
+                           class="form-control"
+                           value="{{ start_date }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">To Date</label>
+                    <input type="date"
+                           name="end_date"
+                           class="form-control"
+                           value="{{ end_date }}">
+                </div>
+
+                <div class="col-md-6 d-flex align-items-end gap-2">
+                    <button type="submit"
+                            class="btn btn-primary">
+                        <i class="bi bi-search"></i>
+                        Apply Filters
+                    </button>
+
+                    <a href="{% url 'audit:admin_audit_list' %}"
+                       class="btn btn-outline-secondary">
+                        Reset
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Audit Records -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">
+                Activity History
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Module</th>
+                            <th>Description</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>
+                                <small>
+                                    {{ log.created_at|date:"d M Y, h:i A" }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {% if log.user %}
+                                    {{ log.user.username }}
+                                {% else %}
+                                    System / Deleted User
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="badge bg-primary">
+                                    {{ log.get_action_display }}
+                                </span>
+                            </td>
+
+                            <td>{{ log.module }}</td>
+
+                            <td>
+                                {{ log.description|truncatechars:100 }}
+                            </td>
+
+                            <td>
+                                {{ log.ip_address|default:"—" }}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6"
+                                class="text-center text-muted py-5">
+                                <i class="bi bi-clock-history fs-1"></i>
+                                <p class="mt-2 mb-0">
+                                    No audit records found.
+                                </p>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="card-footer bg-white">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <span class="text-muted small">
+                    Page {{ page_obj.number }}
+                    of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                <div class="d-flex gap-2">
+
+                    {% if page_obj.has_previous %}
+                    <a class="btn btn-sm btn-outline-primary"
+                       href="?page={{ page_obj.previous_page_number }}&q={{ search|urlencode }}&action={{ selected_action|urlencode }}&module={{ selected_module|urlencode }}&start_date={{ start_date }}&end_date={{ end_date }}">
+                        Previous
+                    </a>
+                    {% endif %}
+
+                    {% if page_obj.has_next %}
+                    <a class="btn btn-sm btn-outline-primary"
+                       href="?page={{ page_obj.next_page_number }}&q={{ search|urlencode }}&action={{ selected_action|urlencode }}&module={{ selected_module|urlencode }}&start_date={{ start_date }}&end_date={{ end_date }}">
+                        Next
+                    </a>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

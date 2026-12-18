@@ -1,0 +1,392 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Analytics | SmartResolve AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Analytics & Reports</h2>
+            <p class="text-muted mb-0">
+                Monitor complaints, departments and agent performance.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+    <a href="{% url 'analytics:export_analytics_pdf' %}"
+       class="btn btn-outline-danger">
+        <i class="bi bi-file-pdf me-1"></i>
+        Download PDF
+    </a>
+
+    <a href="{% url 'analytics:export_analytics_excel' %}"
+       class="btn btn-outline-success">
+        <i class="bi bi-file-earmark-excel me-1"></i>
+        Download Excel
+    </a>
+
+    <button class="btn btn-outline-primary"
+            onclick="window.print()">
+        <i class="bi bi-printer me-1"></i>
+        Print Report
+    </button>
+
+</div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Total Complaints</p>
+                            <h3 class="fw-bold">{{ total }}</h3>
+                        </div>
+                        <i class="bi bi-ticket-detailed fs-2 text-primary"></i>
+                    </div>
+                    <small class="text-muted">All registered complaints</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Resolved</p>
+                            <h3 class="fw-bold text-success">{{ resolved }}</h3>
+                        </div>
+                        <i class="bi bi-check-circle fs-2 text-success"></i>
+                    </div>
+                    <small class="text-muted">Successfully resolved</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">In Progress</p>
+                            <h3 class="fw-bold text-warning">{{ in_progress }}</h3>
+                        </div>
+                        <i class="bi bi-hourglass-split fs-2 text-warning"></i>
+                    </div>
+                    <small class="text-muted">Currently being handled</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Resolution Rate</p>
+                            <h3 class="fw-bold text-primary">{{ resolution_rate }}%</h3>
+                        </div>
+                        <i class="bi bi-graph-up-arrow fs-2 text-primary"></i>
+                    </div>
+                    <small class="text-muted">Resolved and closed / total</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Additional Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <small class="text-muted">Submitted</small>
+                    <h4 class="fw-bold">{{ submitted }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <small class="text-muted">Under Review</small>
+                    <h4 class="fw-bold">{{ under_review }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <small class="text-muted">Waiting for User</small>
+                    <h4 class="fw-bold">{{ waiting }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <small class="text-muted">Reopened</small>
+                    <h4 class="fw-bold">{{ reopened }}</h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">Complaint Status Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <div style="height:320px">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">Complaint Priority Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <div style="height:320px">
+                        <canvas id="priorityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">Monthly Complaint Trends</h5>
+                </div>
+                <div class="card-body">
+                    <div style="height:320px">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Department Performance -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Department Performance</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Total Complaints</th>
+                            <th>Resolved / Closed</th>
+                            <th>Resolution Rate</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in department_data %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.department }}</td>
+                            <td>{{ item.total }}</td>
+                            <td>{{ item.resolved }}</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1"
+                                         style="height:8px">
+                                        <div class="progress-bar bg-success"
+                                             style="width:{{ item.resolution_rate }}%">
+                                        </div>
+                                    </div>
+                                    <small>{{ item.resolution_rate }}%</small>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">
+                                No department data available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agent Performance -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Agent Performance</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Agent</th>
+                            <th>Department</th>
+                            <th>Active Workload</th>
+                            <th>Maximum Workload</th>
+                            <th>Resolved / Closed</th>
+                            <th>Availability</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for agent in agent_data %}
+                        <tr>
+                            <td class="fw-semibold">{{ agent.name }}</td>
+                            <td>{{ agent.department }}</td>
+                            <td>{{ agent.workload }}</td>
+                            <td>{{ agent.max_workload }}</td>
+                            <td>{{ agent.resolved }}</td>
+                            <td>
+                                {% if agent.availability == "Available" %}
+                                    <span class="badge bg-success">
+                                        {{ agent.availability }}
+                                    </span>
+                                {% elif agent.availability == "Busy" %}
+                                    <span class="badge bg-warning text-dark">
+                                        {{ agent.availability }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        {{ agent.availability }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">
+                                No agent data available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{{ status_chart_labels|json_script:"status-labels" }}
+{{ status_chart_data|json_script:"status-data" }}
+{{ priority_chart_labels|json_script:"priority-labels" }}
+{{ priority_chart_data|json_script:"priority-data" }}
+{{ monthly_chart_labels|json_script:"monthly-labels" }}
+{{ monthly_chart_data|json_script:"monthly-data" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const readData = (id) => {
+        const element = document.getElementById(id);
+        return element ? JSON.parse(element.textContent) : [];
+    };
+
+    const statusLabels = readData("status-labels");
+    const statusData = readData("status-data");
+
+    const priorityLabels = readData("priority-labels");
+    const priorityData = readData("priority-data");
+
+    const monthlyLabels = readData("monthly-labels");
+    const monthlyData = readData("monthly-data");
+
+    new Chart(document.getElementById("statusChart"), {
+        type: "doughnut",
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                data: statusData
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("priorityChart"), {
+        type: "pie",
+        data: {
+            labels: priorityLabels,
+            datasets: [{
+                data: priorityData
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("monthlyChart"), {
+        type: "line",
+        data: {
+            labels: monthlyLabels,
+            datasets: [{
+                label: "Complaints",
+                data: monthlyData,
+                tension: 0.35,
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

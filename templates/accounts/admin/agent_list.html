@@ -1,0 +1,136 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Agent Management</h2>
+            <p class="text-muted">Manage support agents and their workloads.</p>
+        </div>
+        <a href="{% url 'accounts:admin_agent_create' %}" class="btn btn-primary">
+            + Create Agent
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h6>Total Agents</h6>
+                <h3>{{ total_agents }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h6>Active Agents</h6>
+                <h3 class="text-success">{{ active_agents }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h6>Inactive Agents</h6>
+                <h3 class="text-danger">{{ inactive_agents }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm p-3 mb-4">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="q" value="{{ search }}"
+                       class="form-control"
+                       placeholder="Search name, email, employee code...">
+            </div>
+
+            <div class="col-md-3">
+                <select name="availability" class="form-select">
+                    <option value="">All Availability</option>
+                    {% for value, label in availability_choices %}
+                    <option value="{{ value }}"
+                        {% if selected_availability == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="active" {% if selected_status == "active" %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Agent</th>
+                        <th>Employee Code</th>
+                        <th>Department</th>
+                        <th>Availability</th>
+                        <th>Workload Limit</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for agent in agents %}
+                    <tr>
+                        <td>
+                            <strong>{{ agent.user.get_full_name|default:agent.user.username }}</strong>
+                            <br>
+                            <small class="text-muted">{{ agent.user.email }}</small>
+                        </td>
+                        <td>{{ agent.employee_code }}</td>
+                        <td>{{ agent.department.name }}</td>
+                        <td>{{ agent.get_availability_display }}</td>
+                        <td>{{ agent.max_workload }}</td>
+                        <td>
+                            {% if agent.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'accounts:admin_agent_edit' agent.id %}"
+                               class="btn btn-sm btn-outline-primary">
+                                Edit
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'accounts:admin_agent_toggle_status' agent.id %}"
+                                  class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-warning"
+                                        onclick="return confirm('Change this agent status?')">
+                                    {% if agent.is_active %}Deactivate{% else %}Activate{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            No agents found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | SmartResolve AI{% endblock %}
+{% block page_heading %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+
+    <div class="mb-4">
+        <a href="{% url 'accounts:admin_user_list' %}"
+           class="text-decoration-none">
+            <i class="bi bi-arrow-left me-1"></i> Back to Users
+        </a>
+        <h3 class="fw-bold mt-3">{{ page_title }}</h3>
+        <p class="text-muted">Enter the account information below.</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    {% for field in form %}
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold"
+                               for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Save User
+                    </button>
+
+                    <a href="{% url 'accounts:admin_user_list' %}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    form input:not([type="checkbox"]),
+    form select {
+        display: block;
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    form input:focus,
+    form select:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+    }
+</style>
+{% endblock %}

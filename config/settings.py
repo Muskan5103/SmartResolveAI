@@ -39,7 +39,7 @@ INSTALLED_APPS = [
     'assignments',
     'ai_engine',
     'notifications',
-    'chat',
+    'chatbot',
     'feedback',
     'analytics',
     'knowledge_base',
@@ -143,7 +143,11 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
-
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv(
+    "GEMINI_MODEL",
+    "gemini-3.1-flash-lite"
+)
 
 AUTH_USER_MODEL = 'accounts.User'
 

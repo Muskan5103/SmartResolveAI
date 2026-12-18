@@ -1,0 +1,50 @@
+
+{% if user.is_authenticated %}
+<div id="smartresolve-chat" data-user-id="{{ user.pk }}">
+
+    <button id="chat-launcher" type="button"
+            aria-label="Open SmartResolve AI Assistant">
+        <i class="bi bi-robot"></i>
+    </button>
+
+    <section id="chat-window" aria-label="AI chat assistant" hidden>
+
+        <header class="chat-header">
+            <div>
+                <strong>SmartResolve AI</strong>
+                <small>AI Complaint Assistant</small>
+            </div>
+
+            <button id="chat-close" type="button"
+                    aria-label="Close chat">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </header>
+
+        <div id="chat-messages" aria-live="polite">
+            <div class="chat-message assistant-message">
+                Hello! I'm SmartResolve AI. How can I help you today?
+            </div>
+        </div>
+
+        <div id="chat-status" aria-live="polite"></div>
+
+        <form id="chat-form">
+            {% csrf_token %}
+
+            <input type="text"
+                   id="chat-input"
+                   placeholder="Type your message..."
+                   maxlength="4000"
+                   autocomplete="off"
+                   required>
+
+            <button type="submit" id="chat-send"
+                    aria-label="Send message">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+
+    </section>
+</div>
+{% endif %}

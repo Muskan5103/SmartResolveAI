@@ -24,19 +24,16 @@ from assignments.services import (
 )
 
 def get_user_departments(user):
-    """Return departments the user is allowed to manage."""
+    """Return only departments managed by the logged-in manager."""
 
-    if user.is_superuser or user.role == "ADMIN":
-        return Department.objects.filter(is_active=True)
-
-    if user.role == "MANAGER":
-        return Department.objects.filter(
-            manager=user,
-            is_active=True
+    if user.role != User.Role.MANAGER:
+        raise PermissionDenied(
+            "Only department managers can access this section."
         )
 
-    raise PermissionDenied(
-        "You are not authorized to access the manager dashboard."
+    return Department.objects.filter(
+        manager=user,
+        is_active=True
     )
 
 

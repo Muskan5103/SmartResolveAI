@@ -1,0 +1,176 @@
+
+{% extends "base.html" %}
+
+{% block title %}User Management | SmartResolve AI{% endblock %}
+{% block page_heading %}User Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h3 class="fw-bold mb-1">User Management</h3>
+            <p class="text-muted mb-0">Manage all registered system accounts.</p>
+        </div>
+
+        <a href="{% url 'accounts:admin_user_create' %}"
+           class="btn btn-primary">
+            <i class="bi bi-person-plus me-2"></i>Add New User
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3">
+                <small class="text-muted">Total Users</small>
+                <h3 class="fw-bold mb-0">{{ total_users }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3">
+                <small class="text-muted">Active Users</small>
+                <h3 class="fw-bold text-success mb-0">{{ active_users }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3">
+                <small class="text-muted">Inactive Users</small>
+                <h3 class="fw-bold text-danger mb-0">{{ inactive_users }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+
+            <form method="GET" class="row g-2 mb-4">
+                <div class="col-lg-5">
+                    <input type="text"
+                           name="q"
+                           class="form-control"
+                           placeholder="Search username, name or email"
+                           value="{{ search }}">
+                </div>
+
+                <div class="col-lg-3">
+                    <select name="role" class="form-select">
+                        <option value="">All Roles</option>
+                        {% for value, label in role_choices %}
+                            <option value="{{ value }}"
+                                {% if selected_role == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-2">
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="active"
+                            {% if selected_status == "active" %}selected{% endif %}>
+                            Active
+                        </option>
+                        <option value="inactive"
+                            {% if selected_status == "inactive" %}selected{% endif %}>
+                            Inactive
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 d-flex gap-2">
+                    <button class="btn btn-primary flex-fill" type="submit">
+                        <i class="bi bi-search"></i> Filter
+                    </button>
+                    <a href="{% url 'accounts:admin_user_list' %}"
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in users %}
+                        <tr>
+                            <td>
+                                <strong>
+                                    {{ item.get_full_name|default:item.username }}
+                                </strong>
+                                <div class="small text-muted">
+                                    @{{ item.username }}
+                                </div>
+                            </td>
+
+                            <td>{{ item.email|default:"—" }}</td>
+                            <td>{{ item.phone|default:"—" }}</td>
+
+                            <td>
+                                <span class="badge bg-primary-subtle text-primary">
+                                    {{ item.get_role_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if item.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ item.date_joined|date:"d M Y" }}</td>
+
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'accounts:admin_user_edit' item.id %}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Edit user">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    {% if item.id != request.user.id %}
+                                    <form method="POST"
+                                          action="{% url 'accounts:admin_user_toggle_status' item.id %}"
+                                          onsubmit="return confirm('Are you sure you want to change this account status?');">
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="btn btn-sm {% if item.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}"
+                                                title="{% if item.is_active %}Deactivate{% else %}Activate{% endif %}">
+                                            <i class="bi {% if item.is_active %}bi-person-x{% else %}bi-person-check{% endif %}"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-people fs-2 d-block mb-2"></i>
+                                No users found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

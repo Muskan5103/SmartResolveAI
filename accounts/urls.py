@@ -1,6 +1,7 @@
 from django.urls import path
 from . import views
-
+from departments import views as department_admin_views
+from complaints import views as complaint_admin_views
 app_name = "accounts"
 
 urlpatterns = [
@@ -55,5 +56,121 @@ path(
     "customer/complaints/<int:complaint_id>/",
     views.customer_complaint_detail,
     name="customer_complaint_detail"
+),
+path(
+    "admin/dashboard/",
+    views.admin_dashboard,
+    name="admin_dashboard"
+),
+path(
+    "admin/users/",
+    views.admin_user_list,
+    name="admin_user_list"
+),
+path(
+    "admin/users/create/",
+    views.admin_user_create,
+    name="admin_user_create"
+),
+path(
+    "admin/users/<int:user_id>/edit/",
+    views.admin_user_edit,
+    name="admin_user_edit"
+),
+path(
+    "admin/users/<int:user_id>/toggle-status/",
+    views.admin_user_toggle_status,
+    name="admin_user_toggle_status"
+),
+path(
+    "admin/departments/",
+    department_admin_views.admin_department_list,
+    name="admin_department_list"
+),
+path(
+    "admin/departments/create/",
+    department_admin_views.admin_department_create,
+    name="admin_department_create"
+),
+path(
+    "admin/departments/<int:department_id>/edit/",
+    department_admin_views.admin_department_edit,
+    name="admin_department_edit"
+),
+path(
+    "admin/departments/<int:department_id>/toggle-status/",
+    department_admin_views.admin_department_toggle_status,
+    name="admin_department_toggle_status"
+),
+# Admin Category Management
+path(
+    "admin/categories/",
+    complaint_admin_views.admin_category_list,
+    name="admin_category_list"
+),
+path(
+    "admin/categories/create/",
+    complaint_admin_views.admin_category_create,
+    name="admin_category_create"
+),
+path(
+    "admin/categories/<int:category_id>/edit/",
+    complaint_admin_views.admin_category_edit,
+    name="admin_category_edit"
+),
+path(
+    "admin/categories/<int:category_id>/toggle-status/",
+    complaint_admin_views.admin_category_toggle_status,
+    name="admin_category_toggle_status"
+),
+path(
+    "admin/agents/",
+    department_admin_views.admin_agent_list,
+    name="admin_agent_list"
+),
+path(
+    "admin/agents/create/",
+    department_admin_views.admin_agent_create,
+    name="admin_agent_create"
+),
+path(
+    "admin/agents/<int:agent_id>/edit/",
+    department_admin_views.admin_agent_edit,
+    name="admin_agent_edit"
+),
+path(
+    "admin/agents/<int:agent_id>/toggle-status/",
+    department_admin_views.admin_agent_toggle_status,
+    name="admin_agent_toggle_status"
+),
+path(
+    "admin/managers/",
+    views.admin_manager_list,
+    name="admin_manager_list"
+),
+path(
+    "admin/managers/create/",
+    views.admin_manager_create,
+    name="admin_manager_create"
+),
+path(
+    "admin/managers/<int:manager_id>/edit/",
+    views.admin_manager_edit,
+    name="admin_manager_edit"
+),
+path(
+    "admin/managers/<int:manager_id>/toggle-status/",
+    views.admin_manager_toggle_status,
+    name="admin_manager_toggle_status"
+),
+path(
+    "admin/complaints/",
+    complaint_admin_views.admin_complaint_list,
+    name="admin_complaint_list"
+),
+path(
+    "admin/complaints/<int:complaint_id>/",
+    complaint_admin_views.admin_complaint_detail,
+    name="admin_complaint_detail"
 ),
 ]

@@ -1,0 +1,133 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | SmartResolve AI{% endblock %}
+{% block page_heading %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+
+    <div class="p-4 mb-4 rounded-4 text-white"
+         style="background: linear-gradient(120deg, #172554, #2563eb);">
+        <h2 class="fw-bold">Welcome, {{ request.user.get_full_name|default:request.user.username }}!</h2>
+        <p class="mb-0">Monitor users, departments and complaint activity across SmartResolve AI.</p>
+    </div>
+
+    <h5 class="fw-bold mb-3">User Overview</h5>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <small>Total Users</small>
+                <h2 class="fw-bold">{{ total_users }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <small>Customers</small>
+                <h2 class="fw-bold">{{ total_customers }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <small>Agents</small>
+                <h2 class="fw-bold">{{ total_agents }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <small>Managers</small>
+                <h2 class="fw-bold">{{ total_managers }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <h5 class="fw-bold mb-3">Department Overview</h5>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <small>Total Departments</small>
+                <h2 class="fw-bold">{{ total_departments }}</h2>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <small>Active Departments</small>
+                <h2 class="fw-bold">{{ active_departments }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <h5 class="fw-bold mb-3">Complaint Overview</h5>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4 col-lg-2">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <small>Total</small>
+                <h3 class="fw-bold">{{ total_complaints }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <small>Submitted</small>
+                <h3 class="fw-bold">{{ submitted_complaints }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <small>In Progress</small>
+                <h3 class="fw-bold">{{ in_progress_complaints }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <small>Resolved</small>
+                <h3 class="fw-bold">{{ resolved_complaints }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <small>Closed</small>
+                <h3 class="fw-bold">{{ closed_complaints }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-3">
+        <h5 class="fw-bold mb-3">Recent Complaints</h5>
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Title</th>
+                        <th>Customer</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for complaint in recent_complaints %}
+                    <tr>
+                        <td>{{ complaint.complaint_number }}</td>
+                        <td>{{ complaint.title }}</td>
+                        <td>{{ complaint.user.username }}</td>
+                        <td>{{ complaint.department.name }}</td>
+                        <td>{{ complaint.get_status_display }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            No complaints found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

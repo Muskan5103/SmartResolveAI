@@ -1,0 +1,121 @@
+
+{% extends "base.html" %}
+
+{% block title %}Announcement Management | SmartResolve AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Announcement Management</h2>
+            <p class="text-muted">Create and manage system announcements.</p>
+        </div>
+
+        <a href="{% url 'notifications:admin_announcement_create' %}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>
+            Create Announcement
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">All Announcements</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Target</th>
+                            <th>Department</th>
+                            <th>Created By</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for announcement in announcements %}
+                        <tr>
+                            <td class="fw-semibold">
+                                {{ announcement.title }}
+                            </td>
+
+                            <td>
+                                {{ announcement.get_target_role_display }}
+                            </td>
+
+                            <td>
+                                {{ announcement.department.name|default:"All departments" }}
+                            </td>
+
+                            <td>
+                                {{ announcement.created_by.username|default:"Unknown" }}
+                            </td>
+
+                            <td>
+                                {{ announcement.created_at|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                {% if announcement.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="d-flex gap-2">
+
+                                    <a href="{% url 'notifications:admin_announcement_edit' announcement.id %}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Edit
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{% url 'notifications:admin_announcement_toggle_status' announcement.id %}">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-outline-warning">
+                                            {% if announcement.is_active %}
+                                                Deactivate
+                                            {% else %}
+                                                Activate
+                                            {% endif %}
+                                        </button>
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{% url 'notifications:admin_announcement_delete' announcement.id %}"
+                                          onsubmit="return confirm('Delete this announcement?')">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            Delete
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-megaphone fs-1"></i>
+                                <p class="mt-2 mb-0">No announcements created yet.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

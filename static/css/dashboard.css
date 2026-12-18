@@ -348,6 +348,7 @@ body {
     background: #ffffff;
     padding: 40px;
     border-radius: 22px;
+    /* margin-left: 250px; */
     border: 1px solid #e8edf5;
     box-shadow: 0 20px 60px rgba(15, 23, 42, 0.10);
     animation: loginFadeIn 0.5s ease;
@@ -5377,7 +5378,7 @@ body:has(.landing-page) .landing-footer {
 }
 
 /* Login card */
-.login-card {
+/* .login-card {
     width: 100%;
     max-width: 460px;
 
@@ -5390,7 +5391,7 @@ body:has(.landing-page) .landing-footer {
     box-shadow: 0 20px 60px rgba(30, 41, 59, 0.10);
 
     box-sizing: border-box;
-}
+} */
 
 /* Brand section */
 .login-brand {
@@ -6104,4 +6105,25 @@ body:has(.landing-page) .landing-footer {
     .landing-navbar-menu.show {
         display: flex !important;
     }
+}
+
+
+/* Public pages: no dashboard sidebar */
+
+.public-layout {
+    width: 100%;
+    min-height: 100vh;
+}
+
+.public-layout .main-content {
+    width: 100%;
+    margin-left: 0;
+    min-width: 0;
+    flex: 1;
+}
+
+.public-layout .auth-page-content {
+    width: 100%;
+    margin: 0;
+    padding: 0;
 }

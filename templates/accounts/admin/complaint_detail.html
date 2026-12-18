@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint Details | SmartResolve AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Complaint Details</h2>
+            <p class="text-muted mb-0">
+                Complaint #{{ complaint.complaint_number }}
+            </p>
+        </div>
+
+        <a href="{% url 'accounts:admin_complaint_list' %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Complaints
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Left Column -->
+        <div class="col-lg-8">
+
+            <!-- Complaint Information -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Complaint Information</h5>
+                </div>
+
+                <div class="card-body">
+                    <h4 class="fw-semibold">{{ complaint.title }}</h4>
+
+                    <p class="text-muted mt-3"
+                       style="white-space: pre-wrap;">{{ complaint.description }}</p>
+
+                    <hr>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <small class="text-muted">Category</small>
+                            <p class="fw-semibold mb-0">
+                                {{ complaint.category.name|default:"Not specified" }}
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Department</small>
+                            <p class="fw-semibold mb-0">
+                                {{ complaint.department.name|default:"Not assigned" }}
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Priority</small>
+                            <p class="fw-semibold mb-0">
+                                {{ complaint.get_priority_display }}
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Status</small>
+                            <p class="fw-semibold mb-0">
+                                {{ complaint.get_status_display }}
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Submitted On</small>
+                            <p class="fw-semibold mb-0">
+                                {{ complaint.created_at|date:"d M Y, h:i A" }}
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Last Updated</small>
+                            <p class="fw-semibold mb-0">
+                                {{ complaint.updated_at|date:"d M Y, h:i A" }}
+                            </p>
+                        </div>
+
+                        {% if complaint.resolved_at %}
+                        <div class="col-md-6">
+                            <small class="text-muted">Resolved On</small>
+                            <p class="fw-semibold mb-0">
+                                {{ complaint.resolved_at|date:"d M Y, h:i A" }}
+                            </p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+<!-- Admin Complaint Actions -->
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Admin Complaint Actions</h5>
+    </div>
+
+    <div class="card-body">
+
+        <!-- Status Update -->
+        <h6 class="fw-bold mb-3">Update Complaint Status</h6>
+
+        <form method="POST" class="mb-4">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="update_status">
+
+            <div class="mb-3">
+                <label class="form-label">New Status</label>
+
+                <select name="new_status" class="form-select" required>
+                    <option value="">Select Status</option>
+
+                    {% for value, label in allowed_status_choices %}
+    <option value="{{ value }}">
+        {{ label }}
+    </option>
+{% empty %}
+    <option value="" disabled>No status changes available</option>
+{% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Remarks</label>
+                <textarea name="remarks"
+                          class="form-control"
+                          rows="2"
+                          maxlength="5000"
+                          placeholder="Enter reason for status change"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Update Status
+            </button>
+        </form>
+
+        <hr>
+
+        <!-- Assignment -->
+        <h6 class="fw-bold mb-3">
+            {% if current_assignment %}
+                Reassign Complaint
+            {% else %}
+                Assign Complaint
+            {% endif %}
+        </h6>
+
+        {% if complaint.status != "RESOLVED" and complaint.status != "CLOSED" %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% if current_assignment %}
+                    <input type="hidden" name="action" value="reassign">
+                {% else %}
+                    <input type="hidden" name="action" value="assign">
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label">Select Agent</label>
+
+                    <select name="agent_id"
+                            class="form-select"
+                            required>
+
+                        <option value="">Choose Agent</option>
+
+                        {% for profile in agent_profiles %}
+                            <option value="{{ profile.user.id }}">
+                                {{ profile.user.username }}
+                                ({{ profile.department.name }})
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Assignment Remarks</label>
+
+                    <textarea name="remarks"
+                              class="form-control"
+                              rows="2"
+                              maxlength="5000"
+                              placeholder="Enter assignment remarks"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    {% if current_assignment %}
+                        Reassign Agent
+                    {% else %}
+                        Assign Agent
+                    {% endif %}
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <p class="text-muted mb-0">
+                Completed complaints cannot be assigned or reassigned.
+            </p>
+
+        {% endif %}
+
+    </div>
+</div>
+            <!-- Attachments -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Attachments</h5>
+                </div>
+
+                <div class="card-body">
+                    {% for attachment in attachments %}
+                        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                            <div>
+                                <i class="bi bi-paperclip me-2"></i>
+                                {{ attachment.file_name|default:attachment.file.name }}
+                            </div>
+
+                            <a href="{{ attachment.file.url }}"
+                               target="_blank"
+                               class="btn btn-sm btn-outline-primary">
+                                View / Download
+                            </a>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted mb-0">No attachments available.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Comments -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Comments</h5>
+                </div>
+
+                <div class="card-body">
+                    {% for comment in comments %}
+                        <div class="border-bottom py-3">
+                            <div class="d-flex justify-content-between">
+                                <strong>{{ comment.user.username }}</strong>
+
+                                <small class="text-muted">
+                                    {{ comment.created_at|date:"d M Y, h:i A" }}
+                                </small>
+                            </div>
+
+                            {% if comment.is_internal %}
+                                <span class="badge bg-warning text-dark mt-1">
+                                    Internal Comment
+                                </span>
+                            {% else %}
+                                <span class="badge bg-info mt-1">
+                                    Public Comment
+                                </span>
+                            {% endif %}
+
+                            <p class="mt-2 mb-0"
+                               style="white-space: pre-wrap;">{{ comment.message }}</p>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted mb-0">No comments available.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+
+            <!-- Customer Information -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Customer Information</h5>
+                </div>
+
+                <div class="card-body">
+                    <p class="mb-2">
+                        <small class="text-muted">Name</small><br>
+                        <strong>{{ complaint.user.get_full_name|default:complaint.user.username }}</strong>
+                    </p>
+
+                    <p class="mb-0">
+                        <small class="text-muted">Email</small><br>
+                        <strong>{{ complaint.user.email|default:"Not available" }}</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Current Assignment -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Current Assignment</h5>
+                </div>
+
+                <div class="card-body">
+                    {% if current_assignment %}
+                        <p class="mb-2">
+                            <small class="text-muted">Assigned Agent</small><br>
+                            <strong>
+                                {{ current_assignment.agent.get_full_name|default:current_assignment.agent.username }}
+                            </strong>
+                        </p>
+
+                        <p class="mb-2">
+                            <small class="text-muted">Assigned By</small><br>
+                            <strong>
+                                {{ current_assignment.assigned_by|default:"System" }}
+                            </strong>
+                        </p>
+
+                        <p class="mb-0">
+                            <small class="text-muted">Assigned On</small><br>
+                            <strong>
+                                {{ current_assignment.assigned_at|date:"d M Y, h:i A" }}
+                            </strong>
+                        </p>
+                    {% else %}
+                        <p class="text-muted mb-0">
+                            This complaint has not been assigned yet.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Assignment History -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Assignment History</h5>
+                </div>
+
+                <div class="card-body">
+                    {% for assignment in assignments %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <strong>
+                                {{ assignment.agent.get_full_name|default:assignment.agent.username }}
+                            </strong>
+
+                            {% if assignment.is_current %}
+                                <span class="badge bg-success ms-1">Current</span>
+                            {% endif %}
+
+                            <p class="small text-muted mb-1">
+                                Assigned by:
+                                {{ assignment.assigned_by|default:"System" }}
+                            </p>
+
+                            <p class="small text-muted mb-0">
+                                {{ assignment.assigned_at|date:"d M Y, h:i A" }}
+                            </p>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted mb-0">No assignment history available.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Status History -->
+    <div class="card shadow-sm border-0 mt-2">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">Complaint Status History</h5>
+        </div>
+
+        <div class="card-body">
+            {% for history in status_history %}
+                <div class="border-start border-3 ps-3 pb-4 ms-2">
+                    <h6 class="fw-bold mb-1">
+                        {{ history.get_old_status_display|default:"Initial Status" }}
+                        →
+                        {{ history.get_new_status_display }}
+                    </h6>
+
+                    <p class="text-muted small mb-1">
+                        Changed by:
+                        {{ history.changed_by.username }}
+                    </p>
+
+                    {% if history.remarks %}
+                        <p class="mb-1">{{ history.remarks }}</p>
+                    {% endif %}
+
+                    <small class="text-muted">
+                        {{ history.created_at|date:"d M Y, h:i A" }}
+                    </small>
+                </div>
+            {% empty %}
+                <p class="text-muted mb-0">
+                    No status history available.
+                </p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

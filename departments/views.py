@@ -3,14 +3,26 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import render
-
+from audit.models import AuditLog
+from audit.services import log_activity
 from assignments.models import Assignment
 from complaints.models import Complaint
 from departments.models import Department, AgentProfile
 from django.contrib import messages
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.db.models import Q
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 
+from .models import Department
+from .forms import (
+    AdminDepartmentForm,
+    AdminAgentCreateForm,
+    AdminAgentUpdateForm,
+)
 
 from django.db.models import Count
 from django.db.models.functions import TruncMonth
@@ -778,3 +790,385 @@ def agent_profile_detail(request, agent_id):
         "departments/agent_profile_detail.html",
         context
     )
+
+
+def is_system_admin(user):
+    return user.is_authenticated and (
+        user.is_superuser or user.role == "ADMIN"
+    )
+
+
+@login_required
+def admin_department_list(request):
+    if not is_system_admin(request.user):
+        raise PermissionDenied
+
+    departments = Department.objects.select_related(
+        "manager"
+    ).all()
+
+    search = request.GET.get("q", "").strip()
+    status = request.GET.get("status", "").strip()
+
+    if search:
+        departments = departments.filter(
+            Q(name__icontains=search) |
+            Q(email__icontains=search) |
+            Q(manager__username__icontains=search)
+        )
+
+    if status == "active":
+        departments = departments.filter(is_active=True)
+    elif status == "inactive":
+        departments = departments.filter(is_active=False)
+
+    context = {
+        "departments": departments,
+        "search": search,
+        "selected_status": status,
+        "total_departments": Department.objects.count(),
+        "active_departments": Department.objects.filter(
+            is_active=True
+        ).count(),
+        "inactive_departments": Department.objects.filter(
+            is_active=False
+        ).count(),
+    }
+
+    return render(
+        request,
+        "accounts/admin/department_list.html",
+        context
+    )
+
+
+@login_required
+def admin_department_create(request):
+    if not is_system_admin(request.user):
+        raise PermissionDenied
+
+    if request.method == "POST":
+        form = AdminDepartmentForm(request.POST)
+
+        if form.is_valid():
+            department = form.save()
+            log_activity(
+    user=request.user,
+    action=AuditLog.Action.CREATE,
+    module="Department Management",
+    description=f"Created department '{department.name}'.",
+    request=request,
+    object_id=department.pk
+)
+
+            messages.success(
+                request,
+                "Department created successfully."
+            )
+            return redirect("accounts:admin_department_list")
+    else:
+        form = AdminDepartmentForm()
+
+    return render(
+        request,
+        "accounts/admin/department_form.html",
+        {
+            "form": form,
+            "page_title": "Create Department",
+        }
+    )
+
+
+@login_required
+def admin_department_edit(request, department_id):
+    if not is_system_admin(request.user):
+        raise PermissionDenied
+
+    department = get_object_or_404(
+        Department,
+        pk=department_id
+    )
+    old_name = department.name
+    old_manager_id = department.manager_id
+    old_is_active = department.is_active
+
+    if request.method == "POST":
+        form = AdminDepartmentForm(
+            request.POST,
+            instance=department
+        )
+
+        if form.is_valid():
+            form.save()
+            department.refresh_from_db()
+
+            changes = []
+
+            if old_name != department.name:
+                changes.append(
+                    f"Name changed from '{old_name}' to '{department.name}'"
+                )
+
+            if old_manager_id != department.manager_id:
+                changes.append("Department manager changed")
+
+            if old_is_active != department.is_active:
+                changes.append(
+                    f"Active status changed to {department.is_active}"
+                )
+
+            log_activity(
+                user=request.user,
+                action=AuditLog.Action.UPDATE,
+                module="Department Management",
+                description=(
+                    f"Updated department '{department.name}'. "
+                    + ("; ".join(changes) if changes else "Department details updated.")
+                ),
+                request=request,
+                object_id=department.pk
+            )
+
+            messages.success(
+                request,
+                "Department updated successfully."
+            )
+            return redirect("accounts:admin_department_list")
+    else:
+        form = AdminDepartmentForm(instance=department)
+
+    return render(
+        request,
+        "accounts/admin/department_form.html",
+        {
+            "form": form,
+            "page_title": "Edit Department",
+            "department": department,
+        }
+    )
+
+
+@login_required
+def admin_department_toggle_status(request, department_id):
+    if not is_system_admin(request.user):
+        raise PermissionDenied
+
+    if request.method != "POST":
+        raise PermissionDenied
+
+    department = get_object_or_404(
+        Department,
+        pk=department_id
+    )
+
+    department.is_active = not department.is_active
+    department.save(update_fields=["is_active", "updated_at"])
+    log_activity(
+    user=request.user,
+    action=AuditLog.Action.UPDATE,
+    module="Department Management",
+    description=(
+        f"{'Activated' if department.is_active else 'Deactivated'} "
+        f"department '{department.name}'."
+    ),
+    request=request,
+    object_id=department.pk
+)
+
+    messages.success(
+        request,
+        "Department activated successfully."
+        if department.is_active
+        else "Department deactivated successfully."
+    )
+
+    return redirect("accounts:admin_department_list")
+
+
+
+def is_system_admin(user):
+    return user.is_authenticated and (
+        user.is_superuser or user.role == "ADMIN"
+    )
+
+
+@login_required
+def admin_agent_list(request):
+    if not is_system_admin(request.user):
+        raise PermissionDenied
+
+    agents = AgentProfile.objects.select_related(
+        "user", "department"
+    ).all()
+
+    search = request.GET.get("q", "").strip()
+    availability = request.GET.get("availability", "")
+    status = request.GET.get("status", "")
+
+    if search:
+        agents = agents.filter(
+            Q(user__username__icontains=search) |
+            Q(user__first_name__icontains=search) |
+            Q(user__last_name__icontains=search) |
+            Q(user__email__icontains=search) |
+            Q(employee_code__icontains=search) |
+            Q(department__name__icontains=search)
+        )
+
+    if availability in AgentProfile.Availability.values:
+        agents = agents.filter(availability=availability)
+
+    if status == "active":
+        agents = agents.filter(is_active=True)
+    elif status == "inactive":
+        agents = agents.filter(is_active=False)
+
+    return render(request, "accounts/admin/agent_list.html", {
+        "agents": agents,
+        "search": search,
+        "selected_availability": availability,
+        "selected_status": status,
+        "total_agents": AgentProfile.objects.count(),
+        "active_agents": AgentProfile.objects.filter(is_active=True).count(),
+        "inactive_agents": AgentProfile.objects.filter(is_active=False).count(),
+        "availability_choices": AgentProfile.Availability.choices,
+    })
+
+
+@login_required
+def admin_agent_create(request):
+    if not is_system_admin(request.user):
+        raise PermissionDenied
+
+    if request.method == "POST":
+        form = AdminAgentCreateForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            agent_profile = form.save()
+
+            log_activity(
+                user=request.user,
+                action=AuditLog.Action.CREATE,
+                module="Agent Management",
+                description=(
+                    f"Created agent '{agent_profile.user.username}' "
+                    f"in department '{agent_profile.department.name}'."
+                ),
+                request=request,
+                object_id=agent_profile.pk
+            )
+            messages.success(request, "Agent created successfully.")
+            return redirect("accounts:admin_agent_list")
+    else:
+        form = AdminAgentCreateForm()
+
+    return render(request, "accounts/admin/agent_form.html", {
+        "form": form,
+        "page_title": "Create Agent",
+    })
+
+
+@login_required
+def admin_agent_edit(request, agent_id):
+    if not is_system_admin(request.user):
+        raise PermissionDenied
+
+    profile = get_object_or_404(
+        AgentProfile.objects.select_related("user"),
+        pk=agent_id
+    )
+    old_department_id = profile.department_id
+    old_availability = profile.availability
+    old_max_workload = profile.max_workload
+    old_is_active = profile.is_active
+
+    if request.method == "POST":
+        form = AdminAgentUpdateForm(request.POST, instance=profile)
+
+        if form.is_valid():
+            form.save()
+            profile.refresh_from_db()
+
+            changes = []
+
+            if old_department_id != profile .department_id:
+                changes.append("Department changed")
+
+            if old_availability != profile.availability:
+                changes.append(
+                    f"Availability changed from {old_availability} "
+                    f"to {profile.availability}"
+                )
+
+            if old_max_workload != profile.max_workload:
+                changes.append(
+                    f"Maximum workload changed from {old_max_workload} "
+                    f"to {profile.max_workload}"
+                )
+
+            if old_is_active != profile.is_active:
+                changes.append(
+                    f"Active status changed to {profile.is_active}"
+                )
+
+            log_activity(
+                user=request.user,
+                action=AuditLog.Action.UPDATE,
+                module="Agent Management",
+                description=(
+                    f"Updated agent '{profile.user.username}'. "
+                    + (
+                        "; ".join(changes)
+                        if changes
+                        else "Agent profile details updated."
+                    )
+                ),
+                request=request,
+                object_id=profile.pk
+            )
+            messages.success(request, "Agent updated successfully.")
+            return redirect("accounts:admin_agent_list")
+    else:
+        form = AdminAgentUpdateForm(instance=profile)
+
+    return render(request, "accounts/admin/agent_form.html", {
+        "form": form,
+        "page_title": "Edit Agent",
+        "agent": profile,
+    })
+
+
+@login_required
+@require_POST
+def admin_agent_toggle_status(request, agent_id):
+    if not is_system_admin(request.user):
+        raise PermissionDenied
+
+    profile = get_object_or_404(AgentProfile, pk=agent_id)
+
+    profile.is_active = not profile.is_active
+    profile.user.is_active = profile.is_active
+
+    profile.save(update_fields=["is_active"])
+    profile.user.save(update_fields=["is_active"])
+    log_activity(
+    user=request.user,
+    action=AuditLog.Action.UPDATE,
+    module="Agent Management",
+    description=(
+        f"{'Activated' if profile.is_active else 'Deactivated'} "
+        f"agent '{profile.user.username}'."
+    ),
+    request=request,
+    object_id=profile.pk
+)
+
+    messages.success(
+        request,
+        "Agent activated successfully."
+        if profile.is_active
+        else "Agent deactivated successfully."
+    )
+
+    return redirect("accounts:admin_agent_list")

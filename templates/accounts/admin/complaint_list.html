@@ -1,0 +1,186 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h2>Complaint Management</h2>
+        <p class="text-muted">
+            Monitor and manage complaints across all departments.
+        </p>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md">
+            <div class="card shadow-sm p-3">
+                <h6>Total</h6>
+                <h3>{{ total_complaints }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md">
+            <div class="card shadow-sm p-3">
+                <h6>Pending</h6>
+                <h3>{{ pending_complaints }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md">
+            <div class="card shadow-sm p-3">
+                <h6>In Progress</h6>
+                <h3>{{ in_progress_complaints }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md">
+            <div class="card shadow-sm p-3">
+                <h6>Resolved</h6>
+                <h3>{{ resolved_complaints }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md">
+            <div class="card shadow-sm p-3">
+                <h6>Closed</h6>
+                <h3>{{ closed_complaints }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm p-3 mb-4">
+
+        <form method="GET" class="row g-3">
+
+            <div class="col-md-3">
+                <input type="text"
+                       name="q"
+                       value="{{ search }}"
+                       class="form-control"
+                       placeholder="Search complaint, customer...">
+            </div>
+
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <select name="priority" class="form-select">
+                    <option value="">All Priorities</option>
+                    {% for value, label in priority_choices %}
+                    <option value="{{ value }}"
+                        {% if selected_priority == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <select name="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}"
+                        {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>
+                        {{ dept.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100">
+                    Filter
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Complaint No.</th>
+                        <th>Title</th>
+                        <th>Customer</th>
+                        <th>Department</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for complaint in complaints %}
+                    <tr>
+
+                        <td>
+                            <strong>{{ complaint.complaint_number }}</strong>
+                        </td>
+
+                        <td>{{ complaint.title }}</td>
+
+                        <td>
+                            {% if complaint.user %}
+                                {{ complaint.user.username }}
+                            {% else %}
+                                <span class="text-muted">Deleted user</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ complaint.department.name }}</td>
+
+                        <td>{{ complaint.get_priority_display }}</td>
+
+                        <td>
+                            <span class="badge bg-secondary">
+                                {{ complaint.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>{{ complaint.created_at|date:"d M Y" }}</td>
+
+                        <td>
+                            <a href="{% url 'accounts:admin_complaint_detail' complaint.id %}"
+                               class="btn btn-sm btn-outline-primary">
+                                View Details
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4">
+                            No complaints found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}
